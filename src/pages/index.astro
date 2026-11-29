@@ -29,8 +29,8 @@ const videos = [
     <main class="page">
       <section aria-labelledby="editorial-title">
         <h1 id="editorial-title" aria-label={SITE_DESCRIPTION}>
-  <span aria-hidden="true">{Array.from(SITE_DESCRIPTION, (character, index) => (
-    <span class="slogan-character" style={`--character-delay: ${index * 45}ms`}>{character}</span>
+  <span aria-hidden="true">{Array.from(SITE_DESCRIPTION, (character) => (
+    <span class="slogan-character">{character}</span>
   ))}</span>
 </h1>
 
@@ -102,6 +102,26 @@ const videos = [
   </body>
 </html>
 
+<script>
+  const characters = Array.from(
+    document.querySelectorAll("#editorial-title .slogan-character")
+  );
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+  function typeSlogan() {
+    if (characters.length === 0 || reducedMotion.matches) return;
+
+    characters.forEach((character, index) => {
+      character.setAttribute("data-pending", "");
+      window.setTimeout(() => character.removeAttribute("data-pending"), index * 90);
+    });
+
+    window.setTimeout(typeSlogan, (characters.length - 1) * 90 + 4000);
+  }
+
+  typeSlogan();
+</script>
+
 <style>
   .page {
     width: min(1660px, calc(100% - 64px));
@@ -117,8 +137,8 @@ const videos = [
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .slogan-character {
-    animation: reveal-character 1ms steps(1, end) var(--character-delay) both;
+  .slogan-character[data-pending] {
+    opacity: 0;
   }
 }
 
