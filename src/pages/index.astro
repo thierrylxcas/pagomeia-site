@@ -28,7 +28,11 @@ const videos = [
     <Header />
     <main class="page">
       <section aria-labelledby="editorial-title">
-        <h1 id="editorial-title">{SITE_DESCRIPTION}</h1>
+        <h1 id="editorial-title" aria-label={SITE_DESCRIPTION}>
+  <span aria-hidden="true">{Array.from(SITE_DESCRIPTION, (character, index) => (
+    <span class="slogan-character" style={`--character-delay: ${index * 45}ms`}>{character}</span>
+  ))}</span>
+</h1>
 
         <div class:list={["articles", { "lead-only": posts.length === 1 }]}>
           {posts.map(({ id, data }, index) => (
@@ -106,10 +110,21 @@ const videos = [
 
   h1 {
   margin-bottom: 20px;
-  font-size: clamp(1.5rem, 3vw, 2.75rem);
+  font-size: calc(clamp(1.5rem, 3vw, 2.75rem) - 2px);
   font-weight: 800;
   letter-spacing: -0.06em;
   text-align: center;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .slogan-character {
+    animation: reveal-character 1ms steps(1, end) var(--character-delay) both;
+  }
+}
+
+@keyframes reveal-character {
+  from { visibility: hidden; }
+  to { visibility: visible; }
 }
 
   .articles {
