@@ -8,6 +8,7 @@ youtube: https://www.youtube.com/watch?v=aRsNXhXW8O8&t=
 author: Thierry Lucas
 category: Cultura Pop
 readingTime: 5 min
+rating: "5"
 featured: true
 tags: []
 ---
