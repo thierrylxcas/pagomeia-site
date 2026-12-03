@@ -7,7 +7,7 @@ description: >-
 pubDate: 2026-10-14
 heroImage: /images/filme-camp-miasma-5jpg-1.webp
 youtube: https://www.youtube.com/watch?v=5ZQFHL8fJtI&t=
-author: Equipe PagoMeia
+author: Thierry Lucas
 category: Terror
 tags:
   - Cultura Pop
