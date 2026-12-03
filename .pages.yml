@@ -125,6 +125,13 @@ content:
         default: 5 min
         description: "Exemplo: 5 min"
 
+      - name: rating
+        label: Nota do PagoMeia
+        type: select
+        required: false
+        options:
+          values: ["1", "1,5", "2", "2,5", "3", "3,5", "4", "4,5", "5"]
+
       - name: featured
         label: Artigo em destaque
         type: boolean
