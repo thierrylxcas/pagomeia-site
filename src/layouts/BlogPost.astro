@@ -143,13 +143,13 @@ const getPostUrl = (postId: string) =>
 		<article>
 			<header class="article-header">
 				<div class="article-header-inner">
-					<a class="back-link" href={`${base}blog/`}>
+					<div class="article-topline"><a class="back-link" href={`${base}blog/`}>
 						← Voltar para o blog
 					</a>
 
 					<span class="category">
 						{category}
-					</span>
+					</span></div>
 
 					<h1>{title}</h1>
 
@@ -944,4 +944,22 @@ loading="lazy"
     text-align: center;
   }
 }
+
+.article-layout { width: min(1600px, calc(100% - 64px)); gap: clamp(24px, 3vw, 48px); }
+.article-layout.has-recommendations { grid-template-columns: minmax(0, 1fr) clamp(300px, 30%, 440px); }
+.article-layout > article { min-width: 0; overflow-wrap: anywhere; }
+.article-header-inner { max-width: none; }
+.article-topline { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
+.article-topline .back-link { margin: 0; }
+.hero-image, .content-wrapper, .article-rating { width: 100%; max-width: none; }
+.prose :global(pre), .prose :global(table) { display: block; max-width: 100%; overflow-x: auto; }
+.related-posts { margin-top: 42px; padding: 18px; }
+.related-posts ul { gap: 16px; }
+.related-card { grid-template-columns: minmax(0, 1fr); gap: 0; padding: 0; }
+.related-card img, .related-placeholder { aspect-ratio: 16 / 9; }
+.related-card > div { padding: 12px 14px 15px; }
+.related-category { font-size: 11px; }
+.related-card h3 { font-size: clamp(17px, 1.5vw, 23px); line-height: 1.25; overflow-wrap: anywhere; }
+@media (max-width: 840px) { .article-layout.has-recommendations { grid-template-columns: minmax(0, 1fr); } .related-posts { margin-top: 0; } }
+@media (max-width: 700px) { .article-layout { width: min(620px, calc(100% - 28px)); } }
 </style>
