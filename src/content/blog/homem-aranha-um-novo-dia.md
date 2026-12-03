@@ -13,6 +13,7 @@ tags:
   - Cultura Pop
   - Reviews
 readingTime: 5 min
+rating: "5"
 featured: true
 ---
 Depois de anos dividindo espaço com Vingadores e grandes eventos da Marvel, o novo **Homem-Aranha** finalmente coloca Peter Parker no centro da própria história. E o resultado é, para muitos fãs, o melhor filme da fase de Tom Holland (Pro Lucão é o melhor filme do miranha de todos os tempos).
