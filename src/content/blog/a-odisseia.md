@@ -12,6 +12,7 @@ tags:
   - Reviews
   - Cinema
 readingTime: 5 min
+rating: "5"
 featured: true
 ---
 Todo filme novo de Christopher Nolan chega cercado por expectativas gigantescas. Seja pelo elenco estrelado, pelos efeitos práticos que o cabra domina ou só pela fama do diretor, a sensação é sempre de que estamos prestes a assistir "o próximo grande evento do cinema".
