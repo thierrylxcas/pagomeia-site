@@ -25,18 +25,24 @@ const {
 } = Astro.props;
 
 const authorProfiles = import.meta.glob<{ name: string; photo?: string }>(
-  "/src/data/authors/*.json",
-  { eager: true, import: "default" },
+	["/src/content/authors/*.json", "/src/data/authors/*.json"],
+	{ eager: true, import: "default" },
 );
-
-const authorValue = author.trim() || "Equipe PagoMeia";
-const authorProfile = authorProfiles[`/${authorValue}`]
-  ?? Object.values(authorProfiles).find((profile) => profile.name === authorValue);
-
+const teamName = "Equipe PagoMeia";
+const teamLogo = "/images/equipe-pagomeia.webp";
+const authorValue = author.trim() || teamName;
+const normalizeAuthorName = (name: string) =>
+	name.trim().replace(/\s+/g, " ").toLocaleLowerCase("pt-BR");
+const authorProfile = authorProfiles[`/${authorValue.replace(/^\/+/, "")}`]
+	?? Object.values(authorProfiles).find(
+		(profile) => normalizeAuthorName(profile.name) === normalizeAuthorName(authorValue),
+	);
 const authorName = authorProfile?.name
-  ?? (authorValue.startsWith("src/data/authors/") ? "Equipe PagoMeia" : authorValue);
-
-const authorPhoto = authorProfile?.photo || "/images/equipe-pagomeia.webp";
+	?? (/^\/?src\/(content|data)\/authors\//.test(authorValue) ? teamName : authorValue);
+const isTeamAuthor = ["equipe pagomeia", "equipe do pagomeia"].includes(
+	normalizeAuthorName(authorName),
+);
+const authorPhoto = isTeamAuthor ? teamLogo : authorProfile?.photo?.trim() || teamLogo;
 
 let videoId = "";
 
