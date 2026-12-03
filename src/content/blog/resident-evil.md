@@ -1,8 +1,9 @@
 ---
 title: Resident Evil é o filme de terror mais engraçado do ano?
 slug: resident-evil
-description: O que dizem é que Zach Cregger acertou na adaptação. Será que é
-  verdade tudo que estão dizendo sobre esse homem danado?
+description: >-
+  O que dizem é que Zach Cregger acertou na adaptação. Será que é verdade tudo
+  que estão dizendo sobre esse homem danado?
 pubDate: 2026-10-20
 heroImage: /images/resident-evil-zach-cregger-official-trailerb6ee1200.webp
 youtube: https://www.youtube.com/watch?v=5O__FrHvEMo&t=
@@ -12,6 +13,7 @@ tags:
   - Terror
   - Filmes
 readingTime: 5 min
+rating: "4"
 featured: true
 ---
 # Veja nossas primeiras impressões
