@@ -979,4 +979,19 @@ loading="lazy"
 .related-card h3 { font-size: clamp(17px, 1.5vw, 23px); line-height: 1.25; }
 @media (max-width: 840px) { .article-layout.has-recommendations { grid-template-columns: minmax(0, 1fr); } .related-posts { margin-top: 0; } }
 @media (max-width: 700px) { .article-layout { width: min(620px, calc(100% - 28px)); } }
+
+.related-posts {
+  border: 0;
+  box-shadow: none;
+}
+
+@media (min-width: 841px) {
+  .hero-image,
+  .article-rating,
+  .content-wrapper {
+    width: 80%;
+    margin-inline: 0;
+  }
+}
+
 </style>
