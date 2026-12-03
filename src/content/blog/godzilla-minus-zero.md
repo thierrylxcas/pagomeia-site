@@ -5,10 +5,11 @@ description: "É de arrepiar os pelos até das partes mais escondidas do seu cor
 pubDate: 2026-11-10
 heroImage: /images/1000011525.jpg
 youtube: https://www.youtube.com/watch?v=aRsNXhXW8O8&t=
-author: Equipe PagoMeia
+author: Thierry Lucas
 category: Cultura Pop
 readingTime: 5 min
 featured: true
+tags: []
 ---
 # Veja nossas primeiras impressões
 
