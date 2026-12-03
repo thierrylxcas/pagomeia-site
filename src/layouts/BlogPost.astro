@@ -114,6 +114,7 @@ if (relatedPosts.length < 3) {
 	}
 }
 
+const ratingVerdicts: Record<number, string> = { 1: "Nem de graça", 1.5: "Nem de graça", 2: "Não vale sair de casa", 2.5: "Só se pagarem pra você", 3: "Só se pagarem pra você", 3.5: "Vale ver no streaming", 4: "Vale o ingresso", 4.5: "Vale o ingresso", 5: "Vale o Ingresso" };
 const ratingLabel = rating?.toLocaleString("pt-BR");
 const ticketShape = "M2 2H30V4H32V9H30V11H28V13H30V15H32V20H30V22H2V20H0V15H2V13H4V11H2V9H0V4H2Z";
 const ticketDetails = "M8 5H10V19H8Z M19 7H21V9H23V11H25V13H23V15H21V17H19V15H17V13H15V11H17V9H19Z";
@@ -209,8 +210,7 @@ const getPostUrl = (postId: string) =>
 			}
 
 			{rating !== undefined && (
-				<section class="article-rating" aria-labelledby="rating-title">
-					<h2 id="rating-title">Nota do PagoMeia</h2>
+				<section class="article-rating" aria-label={ratingLabel + " de 5"}>
 					<div class="rating-score">
 						<div class="rating-tickets" aria-hidden="true">
 							{Array.from({ length: 5 }, (_, index) => {
@@ -232,7 +232,7 @@ const getPostUrl = (postId: string) =>
 								);
 							})}
 						</div>
-						<strong>{ratingLabel} de 5</strong>
+						<strong>{ratingVerdicts[rating]}</strong>
 					</div>
 				</section>
 			)}
@@ -960,6 +960,23 @@ loading="lazy"
 .related-card > div { padding: 12px 14px 15px; }
 .related-category { font-size: 11px; }
 .related-card h3 { font-size: clamp(17px, 1.5vw, 23px); line-height: 1.25; overflow-wrap: anywhere; }
+@media (max-width: 840px) { .article-layout.has-recommendations { grid-template-columns: minmax(0, 1fr); } .related-posts { margin-top: 0; } }
+@media (max-width: 700px) { .article-layout { width: min(620px, calc(100% - 28px)); } }
+
+.article-layout { width: min(1600px, calc(100% - 56px)); gap: clamp(24px, 3vw, 48px); }
+.article-layout.has-recommendations { grid-template-columns: minmax(0, 1fr) clamp(300px, 30%, 440px); }
+.article-layout > article { min-width: 0; overflow-wrap: anywhere; }
+.article-header-inner { max-width: none; }
+.article-topline { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 16px; }
+.article-topline .back-link { margin: 0; }
+.hero-image, .content-wrapper, .article-rating { width: 100%; max-width: none; }
+.article-rating { margin: 32px 0 0; }
+.rating-score { gap: 8px; }
+.related-posts ul { gap: 16px; }
+.related-card { grid-template-columns: minmax(0, 1fr); gap: 0; padding: 0; }
+.related-card img, .related-placeholder { aspect-ratio: 16 / 9; }
+.related-card > div { padding: 12px 14px 15px; }
+.related-card h3 { font-size: clamp(17px, 1.5vw, 23px); line-height: 1.25; }
 @media (max-width: 840px) { .article-layout.has-recommendations { grid-template-columns: minmax(0, 1fr); } .related-posts { margin-top: 0; } }
 @media (max-width: 700px) { .article-layout { width: min(620px, calc(100% - 28px)); } }
 </style>
