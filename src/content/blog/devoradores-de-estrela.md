@@ -12,6 +12,7 @@ tags:
   - Streaming
   - Reviews
 readingTime: 5 min
+rating: "5"
 featured: true
 ---
 # **Devoradores de Estrelas surpreende e entrega uma das melhores ficções científicas dos últimos anos**
