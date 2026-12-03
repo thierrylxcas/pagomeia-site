@@ -1,177 +1,166 @@
 media:
-input: public/images
-output: /images
-rename: safe
-categories:
-- image
+  input: public/images
+  output: /images
+  rename: safe
+  categories:
+    - image
 
 content:
+  - name: blog
+    label: Artigos
+    type: collection
+    path: src/content/blog
+    filename: "{fields.slug}.md"
 
-name: blog
-label: Artigos
-type: collection
-path: src/content/blog
-filename: "{fields.slug}.md"
+    view:
+      fields:
+        - title
+        - category
+        - pubDate
+        - featured
+      primary: title
+      sort:
+        - pubDate
+        - title
 
-view:
-fields:
-- title
-- category
-- pubDate
-- featured
-primary: title
-sort:
-- pubDate
-- title
+    fields:
+      - name: title
+        label: Título
+        type: string
+        required: true
 
-fields:
+      - name: slug
+        label: Endereço do artigo
+        type: string
+        required: true
+        description: "Use letras minúsculas e hífens. Exemplo: o-que-e-o-pagomeia"
 
-name: title
-label: Título
-type: string
-required: true
+      - name: description
+        label: Descrição
+        type: text
+        required: true
+        description: "Resumo curto usado nos cards do blog e no Google."
 
-name: slug
-label: Endereço do artigo
-type: string
-required: true
-description: "Use letras minúsculas e hífens. Exemplo: o-que-e-o-pagomeia"
+      - name: pubDate
+        label: Data de publicação
+        type: date
+        required: true
+        options:
+          format: yyyy-MM-dd
 
-name: description
-label: Descrição
-type: text
-required: true
-description: "Resumo curto usado nos cards do blog e no Google."
+      - name: updatedDate
+        label: Última atualização
+        type: date
+        required: false
+        default: ""
+        options:
+          format: yyyy-MM-dd
 
-name: pubDate
-label: Data de publicação
-type: date
-required: true
-options:
-format: yyyy-MM-dd
+      - name: heroImage
+        label: Imagem de capa
+        type: image
+        required: false
+        options:
+          path: blog
+          extensions:
+            - jpg
+            - jpeg
+            - png
+            - webp
+          rename: safe
 
-name: updatedDate
-label: Última atualização
-type: date
-required: false
-default: ""
-options:
-format: yyyy-MM-dd
+      - name: youtube
+        label: Vídeo do YouTube
+        type: text
+        description: Cole o link completo do vídeo
 
-name: heroImage
-label: Imagem de capa
-type: image
-required: false
-options:
-path: blog
-extensions:
-- jpg
-- jpeg
-- png
-- webp
-rename: safe
+      - name: author
+        label: Autor
+        type: reference
+        required: true
+        options:
+          collection: authors
+          value: "{fields.name}"
+          label: "{fields.name}"
 
-name: youtube
-label: Vídeo do YouTube
-type: text
-description: Cole o link completo do vídeo
+      - name: category
+        label: Categoria
+        type: select
+        required: true
+        default: Cultura Pop
+        options:
+          values:
+            - Filmes
+            - Séries
+            - Animes
+            - Games
+            - Terror
+            - Cultura Pop
+            - Listas
 
-name: author
-label: Autor
-type: reference
-required: true
-options:
-collection: authors
-value: "{fields.name}"
-label: "{fields.name}"
+      - name: tags
+        label: Tags
+        type: select
+        required: false
+        options:
+          multiple: true
+          values:
+            - Cinema
+            - Filmes
+            - Séries
+            - Streaming
+            - Animes
+            - Games
+            - Terror
+            - Cultura Pop
+            - Reviews
+            - Listas
+            - Curiosidades
+            - PagoMeia
 
-name: category
-label: Categoria
-type: select
-required: true
-default: Cultura Pop
-options:
-values:
-- Filmes
-- Séries
-- Animes
-- Games
-- Terror
-- Cultura Pop
-- Listas
+      - name: readingTime
+        label: Tempo de leitura
+        type: string
+        required: true
+        default: 5 min
+        description: "Exemplo: 5 min"
 
-name: tags
-label: Tags
-type: select
-required: false
-options:
-multiple: true
-values:
-- Cinema
-- Filmes
-- Séries
-- Streaming
-- Animes
-- Games
-- Terror
-- Cultura Pop
-- Reviews
-- Listas
-- Curiosidades
-- PagoMeia
+      - name: featured
+        label: Artigo em destaque
+        type: boolean
+        required: true
+        default: false
 
-name: readingTime
-label: Tempo de leitura
-type: string
-required: true
-default: 5 min
-description: "Exemplo: 5 min"
+      - name: body
+        label: Conteúdo do artigo
+        type: rich-text
+        required: true
 
-name: rating
-label: Nota do PagoMeia
-type: select
-required: false
-description: "Escolha uma nota de 1 a 5. Deixe em branco para publicar sem nota."
-options:
-values: ["1", "1,5", "2", "2,5", "3", "3,5", "4", "4,5", "5"]
+  - name: authors
+    label: Autores
+    type: collection
+    path: src/content/authors
+    format: json
+    filename: "{fields.name}.json"
 
-name: featured
-label: Artigo em destaque
-type: boolean
-required: true
-default: false
+    view:
+      primary: name
+      fields:
+        - name
 
-name: body
-label: Conteúdo do artigo
-type: rich-text
-required: true
+    fields:
+      - name: name
+        label: Nome do autor
+        type: string
+        required: true
 
-name: authors
-label: Autores
-type: collection
-path: src/content/authors
-format: json
-filename: "{fields.name}.json"
-
-view:
-primary: name
-fields:
-- name
-
-fields:
-
-name: name
-label: Nome do autor
-type: string
-required: true
-
-name: photo
-label: Foto do autor
-type: image
-options:
-path: public/images
-extensions:
-- jpg
-- jpeg
-- png
-- webp
+      - name: photo
+        label: Foto do autor
+        type: image
+        options:
+          path: public/images
+          extensions:
+            - jpg
+            - jpeg
+            - png
+            - webp
