@@ -986,9 +986,18 @@ loading="lazy"
 }
 
 @media (min-width: 841px) {
-  .hero-image,
-  .article-rating,
-  .content-wrapper {
+  .article-layout.has-recommendations {
+    --sidebar-width: clamp(300px, 30%, 440px);
+    --previous-column-gap: clamp(24px, 3vw, 48px);
+    grid-template-columns:
+      minmax(0, calc((100% - var(--sidebar-width) - var(--previous-column-gap)) * 0.8))
+      var(--sidebar-width);
+    column-gap: 24px;
+  }
+
+  .article-layout:not(.has-recommendations) .hero-image,
+  .article-layout:not(.has-recommendations) .article-rating,
+  .article-layout:not(.has-recommendations) .content-wrapper {
     width: 80%;
     margin-inline: 0;
   }
