@@ -6,7 +6,7 @@ pubDate: 2026-07-24
 heroImage: /images/theodysseymovieposterhdwallpaperuhdpapercom5305o28nrsvy.jpg
 youtube: https://www.youtube.com/watch?v=2imQCz150Fg&t=48s
 author: Equipe PagoMeia
-category: Cultura Pop
+category: Filmes
 tags:
   - Filmes
   - Reviews
