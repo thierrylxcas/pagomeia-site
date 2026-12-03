@@ -1,8 +1,9 @@
 ---
 title: "Acampamento Miasma vai te dar um banho de sangue e reflexão. "
 slug: acampamento-miasma
-description: "É pra criticar, refletir, assustar, nos fazer rir ou acompanhar um
-  romance? É tudo isso e muito mais! "
+description: >-
+  É pra criticar, refletir, assustar, nos fazer rir ou acompanhar um romance? É
+  tudo isso e muito mais! 
 pubDate: 2026-10-14
 heroImage: /images/filme-camp-miasma-5jpg-1.webp
 youtube: https://www.youtube.com/watch?v=5ZQFHL8fJtI&t=
@@ -12,6 +13,7 @@ tags:
   - Cultura Pop
   - Reviews
 readingTime: 5 min
+rating: "4"
 featured: true
 ---
 # Veja nossas primeiras impressões
