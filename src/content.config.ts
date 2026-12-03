@@ -20,6 +20,10 @@ const blog = defineCollection({
     category: z.string().default("PagoMeia"),
     tags: z.array(z.string()).default([]),
     readingTime: z.string().default("5 min"),
+    rating: z.preprocess((value) => {
+      if (value === null || value === "") return undefined;
+      return typeof value === "string" ? Number(value.replace(",", ".")) : value;
+    }, z.number().min(1).max(5).multipleOf(0.5).optional()),
     featured: z.boolean().default(false),
 	youtube: z.string().optional(),
   }),
