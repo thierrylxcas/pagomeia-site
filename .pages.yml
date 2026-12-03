@@ -76,9 +76,12 @@ content:
 
       - name: author
         label: Autor
-        type: string
+        type: reference
         required: true
-        default: Equipe PagoMeia
+        options:
+          collection: authors
+          value: "{fields.name}"
+          label: "{fields.name}"
 
       - name: category
         label: Categoria
@@ -132,3 +135,32 @@ content:
         label: Conteúdo do artigo
         type: rich-text
         required: true
+
+  - name: authors
+    label: Autores
+    type: collection
+    path: src/content/authors
+    format: json
+    filename: "{fields.name}.json"
+
+    view:
+      primary: name
+      fields:
+        - name
+
+    fields:
+      - name: name
+        label: Nome do autor
+        type: string
+        required: true
+
+      - name: photo
+        label: Foto do autor
+        type: image
+        options:
+          path: public/images
+          extensions:
+            - jpg
+            - jpeg
+            - png
+            - webp
