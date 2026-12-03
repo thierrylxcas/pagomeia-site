@@ -5,13 +5,14 @@ description: Achamos do balacobaco?
 pubDate: 2026-07-18
 heroImage: /images/a-morte-do-demonio-em-chamas-6o-filme-da-franquia-evil-dead-estreia-nos-cinemas-divulgacaosony-pictures-1.jpg
 youtube: https://www.youtube.com/watch?v=RsCk9jddcuE&t=162s
-author: Equipe PagoMeia
+author: Thierry Lucas
 category: Terror
 tags:
   - Terror
   - Cultura Pop
   - Reviews
 readingTime: 5 min
+rating: 4,5
 featured: true
 ---
 # Veja nossas primeiras impressões
