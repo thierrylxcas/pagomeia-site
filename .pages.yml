@@ -10,7 +10,6 @@ content:
     label: Artigos
     type: collection
     path: src/content/blog
-
     filename: "{fields.slug}.md"
 
     view:
@@ -19,7 +18,6 @@ content:
         - category
         - pubDate
         - featured
-
       primary: title
       sort:
         - pubDate
