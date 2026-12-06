@@ -109,7 +109,20 @@ const months = await getMonthlyReleases(process.env.TMDB_READ_ACCESS_TOKEN);
     background: var(--brand-yellow);
     color: var(--brand-ink);
   }
-  .releases { background: var(--brand-cream); }
+  .releases {
+    background: #191414;
+    color: var(--brand-cream);
+  }
+  .releases .poster { border-color: #423938; }
+  .releases time {
+    background: var(--brand-yellow);
+    color: var(--brand-ink);
+  }
+  .releases .credits img {
+    background: var(--brand-cream);
+    border-radius: 0;
+    padding: 4px;
+  }
   .panel-heading {
     display: flex;
     flex-wrap: wrap;
