@@ -125,6 +125,20 @@ content:
         default: 5 min
         description: "Exemplo: 5 min"
 
+      - name: articleType
+        label: Tipo de artigo
+        type: select
+        options:
+          values:
+            - value: artigo
+              label: Artigo
+            - value: critica
+              label: Crítica
+
+      - name: posterImage
+        label: Pôster vertical da crítica
+        type: image
+
       - name: rating
         label: Nota do PagoMeia
         type: select

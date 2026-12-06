@@ -1,0 +1,160 @@
+---
+import { getCollection } from "astro:content";
+import { getMonthlyReleases } from "../lib/tmdb-releases";
+
+const reviews = (await getCollection("blog"))
+  .filter(({ data }) => data.pubDate <= new Date() &&
+    (data.articleType === "critica" || (!data.articleType && data.rating !== undefined)))
+  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+
+const categories = [...new Set(reviews.map(({ data }) => data.category))];
+const months = await getMonthlyReleases(process.env.TMDB_READ_ACCESS_TOKEN);
+---
+
+<section class="editorial-panel" aria-labelledby="reviews-title">
+  <div class="panel-heading">
+    <h2 id="reviews-title">Críticas</h2>
+    {categories.length > 1 && (
+      <label class="category-filter" hidden>
+        Categoria
+        <select data-category-filter>
+          <option value="">Todas</option>
+          {categories.map((category) => <option value={category}>{category}</option>)}
+        </select>
+      </label>
+    )}
+  </div>
+  {reviews.length ? (
+    <ul class="poster-grid" data-reviews>
+      {reviews.map(({ id, data }, index) => (
+        <li data-category={data.category} hidden={index >= 6}>
+          <a class="review-card" href={`/blog/${id.replace(/\.(md|mdx)$/i, "")}/`}>
+            <div class="poster">
+              {(data.posterImage || data.heroImage) &&
+                <img src={data.posterImage || data.heroImage} alt="" width="300" height="450" loading="lazy" decoding="async" />}
+            </div>
+            <span class="category">{data.category}</span>
+            <h3>{data.title}</h3>
+            <span class="author">{data.author.startsWith("src/") ? "Equipe PagoMeia" : data.author}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  ) : <p>As próximas críticas do PagoMeia aparecem aqui.</p>}
+</section>
+
+<section class="editorial-panel releases" aria-label="Lançamentos do mês">
+  {months.map(({ key, label, movies }, index) => (
+    <div data-cinema-month={key} hidden={index !== 0}>
+      <div class="panel-heading">
+        <h2>Lançamentos de {label}</h2>
+      </div>
+      {movies.length ? (
+        <ul class="poster-grid">
+          {movies.map((movie) => (
+            <li>
+              <div class="poster">
+                <img src={`https://image.tmdb.org/t/p/w342${movie.poster_path}`} alt="" width="300" height="450" loading="lazy" decoding="async" />
+              </div>
+              <h3>{movie.title}</h3>
+              <time datetime={movie.release_date}>{movie.release_date.slice(8)}/{movie.release_date.slice(5, 7)}</time>
+            </li>
+          ))}
+        </ul>
+      ) : <p>Calendário indisponível no momento.</p>}
+    </div>
+  ))}
+  {months.some(({ movies }) => movies.length > 0) && (
+    <div class="credits" aria-label="Créditos dos lançamentos">
+      <a href="https://www.themoviedb.org/">
+        <img src="https://www.themoviedb.org/assets/2/v4/logos/v2/blue_square_2-d537fb228cf3ded904ef09b136fe3fec72548ebc1fea3fbbd1ad9e36364db38b.svg" width="32" height="32" alt="TMDB" />
+      </a>
+      <small lang="en">This product uses the TMDB API but is not endorsed or certified by TMDB.</small>
+    </div>
+  )}
+</section>
+
+<script>
+  import { cinemaMonth } from "../lib/cinema-calendar";
+
+  const panels = [...document.querySelectorAll<HTMLElement>("[data-cinema-month]")];
+  function showCinemaMonth() {
+    const current = panels.find((panel) => panel.dataset.cinemaMonth === cinemaMonth());
+    if (current) panels.forEach((panel) => { panel.hidden = panel !== current; });
+  }
+  showCinemaMonth();
+  window.addEventListener("pageshow", showCinemaMonth);
+  window.setInterval(showCinemaMonth, 60_000);
+
+  const select = document.querySelector<HTMLSelectElement>("[data-category-filter]");
+  if (select) {
+    select.closest("label")!.hidden = false;
+    const cards = document.querySelectorAll<HTMLElement>("[data-reviews] [data-category]");
+    select.addEventListener("change", () => {
+      let visible = 0;
+      cards.forEach((card) => {
+        const matches = !select.value || select.value === card.dataset.category;
+        card.hidden = !matches || visible >= 6;
+        if (matches) visible++;
+      });
+    });
+  }
+</script>
+
+<style>
+  .editorial-panel {
+    margin-top: 34px;
+    padding: clamp(14px, 2.5vw, 32px);
+    border: 2px solid var(--brand-ink);
+    background: var(--brand-yellow);
+    color: var(--brand-ink);
+  }
+  .releases { background: var(--brand-cream); }
+  .panel-heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+  h2 { margin: 0; font-size: clamp(24px, 4vw, 40px); line-height: 1.1; }
+  .category-filter { font-size: 14px; font-weight: 700; }
+  select { margin-left: 4px; padding: 6px; font: inherit; }
+  .poster-grid {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: clamp(10px, 1.6vw, 24px);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .poster {
+    aspect-ratio: 2 / 3;
+    overflow: hidden;
+    background: var(--brand-ink);
+    border: 2px solid var(--brand-ink);
+    margin-bottom: 8px;
+  }
+  .poster img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 0; }
+  .review-card { display: block; color: inherit; text-decoration: none; }
+  .review-card:hover h3, .review-card:focus-visible h3 { text-decoration: underline; }
+  .category, time {
+    display: inline-block;
+    padding: 3px 6px;
+    background: var(--brand-purple);
+    color: var(--brand-cream);
+    font-weight: 800;
+    font-size: 12px;
+  }
+  h3 { margin: 5px 0; font-size: clamp(14px, 1.6vw, 19px); line-height: 1.3; }
+  .author { font-size: 13px; }
+  .credits { display: flex; gap: 8px; align-items: center; margin-top: 16px; }
+  .credits img { display: block; }
+  @media (max-width: 1000px) {
+    .poster-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+  @media (max-width: 560px) {
+    .poster-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+</style>
