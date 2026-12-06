@@ -3,11 +3,11 @@ title: Carrie tem Mike Flanagan deixando de lado o terror
 slug: carrie-serie
 description: "Tire a mão do controle e coloque ela na consciência. "
 pubDate: 2026-12-06
+heroImage: /images/carrie-primeirasimpressoes.png
 author: Thierry Lucas
 category: Séries
 readingTime: 5 min
 articleType: critica
-posterImage: /images/carrie-primeirasimpressoes.png
 rating: "2"
 featured: false
 tags: []
