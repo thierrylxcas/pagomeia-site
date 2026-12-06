@@ -15,6 +15,8 @@ const blog = defineCollection({
     updatedDate: z.coerce.date().optional(),
 
     heroImage: z.string().optional(),
+    posterImage: z.string().optional(),
+    articleType: z.enum(["artigo", "critica"]).optional(),
 
     author: z.string().default("Equipe PagoMeia"),
     category: z.string().default("PagoMeia"),

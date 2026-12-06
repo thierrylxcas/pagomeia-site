@@ -3,6 +3,9 @@ name: Deploy to GitHub Pages
 on:
   push:
     branches: [main]
+  schedule:
+    - cron: '17 0 * * *'
+      timezone: America/Sao_Paulo
   workflow_dispatch:
 
 permissions:
@@ -20,6 +23,8 @@ jobs:
 
       - name: Build Astro
         uses: withastro/action@v6
+        env:
+          TMDB_READ_ACCESS_TOKEN: ${{ secrets.TMDB_READ_ACCESS_TOKEN }}
         with:
           node-version: 24
           package-manager: npm

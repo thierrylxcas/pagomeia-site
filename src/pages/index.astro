@@ -2,6 +2,7 @@
 import BaseHead from "../components/BaseHead.astro";
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
+import HomeEditorial from "../components/HomeEditorial.astro";
 import Projects from "../components/Projects.astro";
 import { SITE_TITLE, SITE_DESCRIPTION } from "../consts";
 import { getCollection } from "astro:content";
@@ -66,6 +67,8 @@ const videos = [
           Ver todos os artigos <span aria-hidden="true">→</span>
         </a>
       </section>
+
+      <HomeEditorial />
 
       <section class="videos" aria-labelledby="videos-title">
         <div class="videos-heading">
