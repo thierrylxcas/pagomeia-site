@@ -4,44 +4,44 @@ import { getMonthlyReleases } from "../lib/tmdb-releases";
 
 const reviews = (await getCollection("blog"))
   .filter(({ data }) => data.pubDate <= new Date() &&
-    (data.articleType === "critica" || (!data.articleType && data.rating !== undefined)))
+    data.articleType === "critica" && !data.youtube?.trim())
   .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
 
 const categories = [...new Set(reviews.map(({ data }) => data.category))];
 const months = await getMonthlyReleases(process.env.TMDB_READ_ACCESS_TOKEN);
 ---
 
-<section class="editorial-panel" aria-labelledby="reviews-title">
-  <div class="panel-heading">
-    <h2 id="reviews-title">Críticas</h2>
-    {categories.length > 1 && (
-      <label class="category-filter" hidden>
-        Categoria
-        <select data-category-filter>
-          <option value="">Todas</option>
-          {categories.map((category) => <option value={category}>{category}</option>)}
-        </select>
-      </label>
-    )}
-  </div>
-  {reviews.length ? (
-    <ul class="poster-grid" data-reviews>
-      {reviews.map(({ id, data }, index) => (
-        <li data-category={data.category} hidden={index >= 6}>
-          <a class="review-card" href={`/blog/${id.replace(/\.(md|mdx)$/i, "")}/`}>
-            <div class="poster">
-              {(data.posterImage || data.heroImage) &&
-                <img src={data.posterImage || data.heroImage} alt="" width="300" height="450" loading="lazy" decoding="async" />}
-            </div>
-            <span class="category">{data.category}</span>
-            <h3>{data.title}</h3>
-            <span class="author">{data.author.startsWith("src/") ? "Equipe PagoMeia" : data.author}</span>
-          </a>
-        </li>
-      ))}
-    </ul>
-  ) : <p>As próximas críticas do PagoMeia aparecem aqui.</p>}
-</section>
+{reviews.length > 0 && (
+  <section class="editorial-panel" aria-labelledby="reviews-title">
+    <div class="panel-heading">
+      <h2 id="reviews-title">Críticas exclusivas</h2>
+      {categories.length > 1 && (
+        <label class="category-filter" hidden>
+          Categoria
+          <select data-category-filter>
+            <option value="">Todas</option>
+            {categories.map((category) => <option value={category}>{category}</option>)}
+          </select>
+        </label>
+      )}
+    </div>
+      <ul class="poster-grid" data-reviews>
+        {reviews.map(({ id, data }, index) => (
+          <li data-category={data.category} hidden={index >= 6}>
+            <a class="review-card" href={`/blog/${id.replace(/\.(md|mdx)$/i, "")}/`}>
+              <div class="poster">
+                {(data.posterImage || data.heroImage) &&
+                  <img src={data.posterImage || data.heroImage} alt="" width="300" height="450" loading="lazy" decoding="async" />}
+              </div>
+              <span class="category">{data.category}</span>
+              <h3>{data.title}</h3>
+              <span class="author">{data.author.startsWith("src/") ? "Equipe PagoMeia" : data.author}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+  </section>
+)}
 
 <section class="editorial-panel releases" aria-label="Lançamentos do mês">
   {months.map(({ key, label, movies }, index) => (

@@ -8,7 +8,7 @@ import { SITE_TITLE, SITE_DESCRIPTION } from "../consts";
 import { getCollection } from "astro:content";
 
 const posts = (await getCollection("blog"))
-  .filter((post) => post.id !== "o-que-e-o-pagomeia")
+  .filter(({ id, data }) => id !== "o-que-e-o-pagomeia" && data.pubDate <= new Date() && data.youtube?.trim())
   .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
   .slice(0, 8);
 

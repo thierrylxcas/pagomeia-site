@@ -72,7 +72,7 @@ content:
       - name: youtube
         label: Vídeo do YouTube
         type: text
-        description: Cole o link completo do vídeo
+        description: "Cole o link do vídeo correspondente do canal PagoMeia. Deixe em branco para críticas exclusivas do site."
 
       - name: author
         label: Autor
@@ -128,6 +128,7 @@ content:
       - name: articleType
         label: Tipo de artigo
         type: select
+        description: "Críticas sem link de vídeo aparecem automaticamente em Críticas exclusivas na home."
         options:
           values:
             - value: artigo
