@@ -1,0 +1,149 @@
+---
+import { getStreamingCharts } from "../lib/tmdb-streaming";
+
+const charts = await getStreamingCharts(process.env.TMDB_READ_ACCESS_TOKEN);
+const available = charts.length > 0;
+const platforms = [...new Map(charts.map(({ platform }) => [platform.id, platform])).values()];
+const firstChart = charts[0];
+---
+
+{available && (
+  <section class="streaming" id="streaming" aria-labelledby="streaming-title">
+    <h2 id="streaming-title">Populares no streaming</h2>
+    <div class="controls" data-streaming-controls hidden>
+      <div class="filters" role="group" aria-label="Plataforma de streaming">
+        {platforms.map(({ name, id }) => (
+          <button type="button" data-platform={id} aria-pressed={id === firstChart.platform.id}>{name}</button>
+        ))}
+      </div>
+      <div class="filters formats" role="group" aria-label="Tipo de conteúdo">
+        <button type="button" data-format="movie" aria-pressed={firstChart.format.key === "movie"}>Filmes</button>
+        <button type="button" data-format="tv" aria-pressed={firstChart.format.key === "tv"}>Séries</button>
+      </div>
+    </div>
+
+    {charts.map(({ platform, format, titles }, chartIndex) => (
+      <div data-streaming-chart={platform.id + ":" + format.key} hidden={chartIndex !== 0}>
+        <ol class="chart" aria-label={`${format.name} populares na ${platform.name}`}>
+          {titles.map((item, index) => (
+            <li>
+              <a href={`https://www.themoviedb.org/${format.key}/${item.id}?language=pt-BR`}>
+                <div class="ranked-poster">
+                  <span aria-hidden="true">{index + 1}</span>
+                  <img src={`https://image.tmdb.org/t/p/w342${item.poster_path}`} alt="" width="228" height="342" loading="lazy" decoding="async" />
+                </div>
+                <h3>{item.title || item.name}</h3>
+              </a>
+            </li>
+          ))}
+        </ol>
+      </div>
+    ))}
+    <p class="credits">Popularidade no TMDB. Disponibilidade no Brasil via <a href="https://www.justwatch.com/br">JustWatch</a>.</p>
+  </section>
+)}
+
+<script>
+  const section = document.querySelector("#streaming");
+  if (section) {
+    const controls = section.querySelector<HTMLElement>("[data-streaming-controls]")!;
+    const platforms = Array.from(controls.querySelectorAll<HTMLButtonElement>("button[data-platform]"));
+    const formats = Array.from(controls.querySelectorAll<HTMLButtonElement>("button[data-format]"));
+    const charts = Array.from(section.querySelectorAll<HTMLElement>("[data-streaming-chart]"));
+    let platform = platforms.find((button) => button.getAttribute("aria-pressed") === "true")?.dataset.platform;
+    let format = formats.find((button) => button.getAttribute("aria-pressed") === "true")?.dataset.format;
+
+    function render() {
+      const chart = charts.find((item) => item.dataset.streamingChart === platform + ":" + format)
+        ?? charts.find((item) => item.dataset.streamingChart?.startsWith(platform + ":"));
+      format = chart?.dataset.streamingChart?.split(":")[1];
+      charts.forEach((item) => { item.hidden = item !== chart; });
+      platforms.forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.platform === platform)));
+      formats.forEach((button) => {
+        button.disabled = !charts.some((item) => item.dataset.streamingChart === platform + ":" + button.dataset.format);
+        button.setAttribute("aria-pressed", String(button.dataset.format === format));
+      });
+    }
+
+    platforms.forEach((button) => button.addEventListener("click", () => {
+      platform = button.dataset.platform;
+      render();
+    }));
+    formats.forEach((button) => button.addEventListener("click", () => {
+      format = button.dataset.format;
+      render();
+    }));
+    render();
+    controls.hidden = false;
+  }
+</script>
+
+<style>
+  .streaming {
+    margin-top: 34px;
+    background: var(--brand-cream);
+    border: 2px solid var(--brand-ink);
+    padding: clamp(16px, 2.5vw, 32px);
+  }
+  h2 { margin: 0 0 18px; font-size: clamp(24px, 4vw, 40px); line-height: 1.1; }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 22px;
+  }
+  .controls[hidden] { display: none; }
+  .filters { display: flex; flex-wrap: wrap; gap: 8px; }
+  button {
+    border: 1px solid var(--brand-ink);
+    border-radius: 99px;
+    background: transparent;
+    color: var(--brand-ink);
+    padding: 5px 14px;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  button[aria-pressed="true"] { background: var(--brand-ink); color: var(--brand-cream); }
+  .formats button[aria-pressed="true"] { background: var(--brand-yellow); color: var(--brand-ink); }
+  button:disabled { opacity: 0.45; cursor: default; }
+  .chart {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: clamp(12px, 1.5vw, 22px);
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  .chart a { display: block; color: var(--brand-ink); text-decoration: none; }
+  .chart a:hover h3, .chart a:focus-visible h3 { text-decoration: underline; }
+  .ranked-poster { display: grid; grid-template-columns: 23% 77%; align-items: end; }
+  .ranked-poster span {
+    align-self: end;
+    color: var(--brand-purple);
+    font-weight: 900;
+    font-size: clamp(32px, 6vw, 88px);
+    letter-spacing: -0.12em;
+    line-height: 1;
+  }
+  .ranked-poster img {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 2 / 3;
+    object-fit: cover;
+    border-radius: 0;
+    border: 1px solid var(--brand-ink);
+  }
+  h3 { margin: 8px 0 0 23%; font-size: clamp(14px, 1.6vw, 19px); line-height: 1.3; }
+  .credits { margin: 16px 0 0; font-size: 12px; }
+  @media (max-width: 900px) {
+    .chart { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+  @media (max-width: 540px) {
+    .chart { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+</style>
