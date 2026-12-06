@@ -5,7 +5,7 @@ description: "Uma direção sem inspiração não consegue estragar uma ótima h
 pubDate: 2026-12-06
 heroImage: /images/image-2026-11-16-224017485-1600x900.webp
 author: Thierry Lucas
-category: Cultura Pop
+category: Filmes
 readingTime: 5 min
 articleType: critica
 rating: "4"
