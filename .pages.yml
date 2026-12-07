@@ -100,23 +100,10 @@ content:
 
       - name: tags
         label: Tags
-        type: select
+        type: string
+        list: true
         required: false
-        options:
-          multiple: true
-          values:
-            - Cinema
-            - Filmes
-            - Séries
-            - Streaming
-            - Animes
-            - Games
-            - Terror
-            - Cultura Pop
-            - Reviews
-            - Listas
-            - Curiosidades
-            - PagoMeia
+        description: "Adicione uma tag por item. Ex.: Godzilla, Takashi Yamazaki ou Cinema Japonês."
 
       - name: readingTime
         label: Tempo de leitura
