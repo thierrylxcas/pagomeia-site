@@ -1,5 +1,6 @@
 ---
 import { getCollection } from "astro:content";
+import OscarPicks from "./OscarPicks.astro";
 import { getMonthlyReleases } from "../lib/tmdb-releases";
 
 const reviews = (await getCollection("blog"))
@@ -43,12 +44,16 @@ const months = await getMonthlyReleases(process.env.TMDB_READ_ACCESS_TOKEN);
   </section>
 )}
 
-<section class="editorial-panel releases" aria-label="Lançamentos do mês">
-  {months.map(({ key, label, movies }, index) => (
+<div class="oscar-section">
+  <OscarPicks />
+</div>
+
+<section class="editorial-panel releases" aria-labelledby="releases-title">
+  <div class="panel-heading">
+    <h2 id="releases-title">Lançamentos do mês</h2>
+  </div>
+  {months.map(({ key, movies }, index) => (
     <div data-cinema-month={key} hidden={index !== 0}>
-      <div class="panel-heading">
-        <h2>Lançamentos de {label}</h2>
-      </div>
       {movies.length ? (
         <ul class="poster-grid">
           {movies.map((movie) => (
@@ -102,6 +107,7 @@ const months = await getMonthlyReleases(process.env.TMDB_READ_ACCESS_TOKEN);
 </script>
 
 <style>
+  .oscar-section { margin-top: 34px; }
   .editorial-panel {
     margin-top: 34px;
     padding: clamp(14px, 2.5vw, 32px);
