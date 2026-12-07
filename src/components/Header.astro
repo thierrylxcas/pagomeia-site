@@ -1,5 +1,28 @@
 ---
+import { getCollection } from "astro:content";
 import HeaderLink from "./HeaderLink.astro";
+import { normalizeArticleSearch } from "../lib/article-search";
+
+const now = Date.now();
+const recentPosts = (await getCollection("blog"))
+	.filter(({ data }) => data.pubDate.valueOf() <= now)
+	.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
+	.slice(0, 20);
+
+const topicCounts = new Map<string, { label: string; count: number; lastUsed: number }>();
+for (const { data } of recentPosts) {
+	const uniqueTags = new Map(data.tags.map((tag) => [normalizeArticleSearch(tag), tag.trim()]));
+	for (const [key, label] of uniqueTags) {
+		if (!key) continue;
+		const topic = topicCounts.get(key);
+		if (topic) topic.count++;
+		else topicCounts.set(key, { label, count: 1, lastUsed: data.pubDate.valueOf() });
+	}
+}
+
+const popularTags = [...topicCounts.values()]
+	.sort((a, b) => b.count - a.count || b.lastUsed - a.lastUsed || a.label.localeCompare(b.label, "pt-BR"))
+	.slice(0, 8);
 ---
 
 <header>
@@ -8,12 +31,24 @@ import HeaderLink from "./HeaderLink.astro";
 			<img src="/images/pagomeia-logo.webp" alt="" width="72" height="72" />
 		</a>
 
+		<form class="menu-search" role="search" aria-label="Busca no site" action="/blog/" method="get">
+			<input type="search" name="q" placeholder="Busque filmes, séries e críticas" aria-label="Buscar artigos" required />
+			<button type="submit">Buscar</button>
+		</form>
+
 		<nav aria-label="Navegação principal">
 			<HeaderLink href="/">Início</HeaderLink>
 			<HeaderLink href="/blog">Artigos</HeaderLink>
 			<a class="youtube" href="https://youtube.com/@pagomeia" target="_blank" rel="noopener noreferrer">YouTube</a>
 		</nav>
 	</div>
+	{popularTags.length > 0 && (
+		<nav class="topics" aria-label="Tags mais usadas">
+			{popularTags.map(({ label }) => (
+				<a href={`/blog/?${new URLSearchParams({ tag: label })}`}>{label}</a>
+			))}
+		</nav>
+	)}
 </header>
 
 <style>
@@ -43,7 +78,7 @@ import HeaderLink from "./HeaderLink.astro";
 		border-radius: 0;
 	}
 
-	nav {
+	.container nav {
 		display: flex;
 		align-items: center;
 		flex-wrap: wrap;
@@ -51,7 +86,7 @@ import HeaderLink from "./HeaderLink.astro";
 		gap: 4px;
 	}
 
-	nav :global(a) {
+	.container nav :global(a) {
 		display: inline-flex;
 		align-items: center;
 		min-height: 44px;
@@ -77,7 +112,74 @@ import HeaderLink from "./HeaderLink.astro";
 		background: var(--brand-pink);
 	}
 
+	.menu-search {
+		display: flex;
+		flex: 1 1 430px;
+		max-width: 550px;
+		min-width: 0;
+		border: 1px solid #74696e;
+		background: #2c2528;
+	}
+
+	.menu-search:focus-within {
+		border-color: var(--brand-yellow);
+	}
+
+	.menu-search input {
+		flex: 1 1 auto;
+		min-width: 0;
+		padding: 8px 12px;
+		border: 0;
+		background: transparent;
+		color: var(--brand-cream);
+		font: inherit;
+	}
+
+	.menu-search input::placeholder { color: #d6cbd0; }
+
+	.menu-search button {
+		flex-shrink: 0;
+		min-height: 44px;
+		padding: 0 12px;
+		border: 0;
+		border-left: 1px solid #74696e;
+		background: transparent;
+		color: var(--brand-yellow);
+		font: inherit;
+		font-weight: 800;
+		cursor: pointer;
+	}
+
+	.topics {
+		display: flex;
+		gap: 8px;
+		width: min(1240px, calc(100% - 48px));
+		margin: 0 auto;
+		padding: 2px 0 10px;
+		overflow-x: auto;
+	}
+
+	.topics a {
+		flex: none;
+		padding: 5px 10px;
+		border: 1px solid #74696e;
+		color: var(--brand-cream);
+		font-size: .8rem;
+		font-weight: 700;
+		text-decoration: none;
+		white-space: nowrap;
+	}
+
+	.topics a:hover, .topics a:focus-visible { border-color: var(--brand-yellow); color: var(--brand-yellow); }
+
+	@media (max-width: 780px) {
+		.container { flex-wrap: wrap; padding-bottom: 12px; gap: 8px; }
+		.menu-search { order: 1; flex-basis: 100%; max-width: none; }
+	}
+
 	@media (max-width: 520px) {
+		.topics { width: calc(100% - 24px); }
+
 		.container {
 			width: calc(100% - 24px);
 			min-height: 72px;
@@ -88,7 +190,7 @@ import HeaderLink from "./HeaderLink.astro";
 			height: 54px;
 		}
 
-		nav :global(a) {
+		.container nav :global(a) {
 			padding-inline: 6px;
 			font-size: 0.76rem;
 		}

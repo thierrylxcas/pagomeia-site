@@ -83,7 +83,7 @@ const regularPosts = featuredPost
 
 			</div>
 
-			<p class="result-count" id="result-count">
+			<p class="result-count" id="result-count" aria-live="polite">
 				{posts.length === 1
 					? "1 artigo publicado"
 					: `${posts.length} artigos publicados`}
@@ -96,6 +96,7 @@ const regularPosts = featuredPost
 
 				<section
 					class="featured-section searchable-post"
+					data-tags={JSON.stringify(featuredPost.data.tags)}
 					data-search={`
 						${featuredPost.data.title}
 						${featuredPost.data.description}
@@ -192,6 +193,7 @@ const regularPosts = featuredPost
 
 					<a
 						class="card searchable-post"
+						data-tags={JSON.stringify(post.data.tags)}
 						href={`/blog/${post.id}/`}
 						data-search={`
 							${post.data.title}
@@ -294,6 +296,7 @@ const regularPosts = featuredPost
 	<Footer />
 
 	<script>
+		import { normalizeArticleSearch } from "../../lib/article-search";
 
 		const searchInput = document.querySelector("#article-search");
 		const searchablePosts = Array.from(
@@ -302,13 +305,11 @@ const regularPosts = featuredPost
 		const noResults = document.querySelector("#no-results");
 		const resultCount = document.querySelector("#result-count");
 
-		const normalizeText = (text) => {
-			return text
-				.toLowerCase()
-				.normalize("NFD")
-				.replace(/[\u0300-\u036f]/g, "")
-				.trim();
-		};
+		const params = new URLSearchParams(window.location.search);
+		let selectedTag = params.get("tag")?.trim() ?? "";
+		if (searchInput instanceof HTMLInputElement) {
+			searchInput.value = selectedTag || params.get("q")?.trim() || "";
+		}
 
 		const updateResults = () => {
 
@@ -316,7 +317,7 @@ const regularPosts = featuredPost
 				return;
 			}
 
-			const searchTerm = normalizeText(searchInput.value);
+			const searchTerm = normalizeArticleSearch(searchInput.value);
 			let visiblePosts = 0;
 
 			searchablePosts.forEach((post) => {
@@ -325,13 +326,14 @@ const regularPosts = featuredPost
 					return;
 				}
 
-				const searchableText = normalizeText(
+				const searchableText = normalizeArticleSearch(
 					post.dataset.search ?? ""
 				);
 
-				const matchesSearch =
-					searchTerm === "" ||
-					searchableText.includes(searchTerm);
+				const matchesSearch = selectedTag
+					? (JSON.parse(post.dataset.tags ?? "[]") as string[])
+						.some((tag) => normalizeArticleSearch(tag) === searchTerm)
+					: !searchTerm || searchableText.includes(searchTerm);
 
 				post.hidden = !matchesSearch;
 
@@ -367,7 +369,11 @@ const regularPosts = featuredPost
 
 		};
 
-		searchInput?.addEventListener("input", updateResults);
+		searchInput?.addEventListener("input", () => {
+			selectedTag = "";
+			updateResults();
+		});
+		updateResults();
 
 	</script>
 
