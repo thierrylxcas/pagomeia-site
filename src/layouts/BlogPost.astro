@@ -72,7 +72,7 @@ const readingTime = Math.max(1, Math.ceil(wordCount / 220));
  *
  * 1. Remove o artigo atual.
  * 2. Ordena pelos mais recentes.
- * 3. Seleciona primeiro artigos de categorias diferentes.
+ * 3. Destaca uma leitura relacionada e diversifica os cards seguintes.
  * 4. Completa até 3 recomendações caso não existam 3 categorias.
  */
 
@@ -84,13 +84,26 @@ const allPosts = (await getCollection("blog"))
 			b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
 	);
 
-const relatedPosts: CollectionEntry<"blog">[] = [];
-const selectedCategories = new Set<string>();
+const normalizeTopic = (value: string) => value.trim().toLocaleLowerCase("pt-BR");
+const currentCategory = normalizeTopic(category);
+const currentTags = new Set(tags.map(normalizeTopic).filter(Boolean));
+const relevance = (post: CollectionEntry<"blog">) =>
+	Number(normalizeTopic(post.data.category) === currentCategory) +
+	post.data.tags.filter((tag) => currentTags.has(normalizeTopic(tag))).length * 2;
+
+// Escolha editorial para a crítica do Godzilla. Nos demais artigos, categoria e tags vêm primeiro.
+const editorialPick = Astro.url.pathname.replace(/\/$/, "").endsWith("/blog/godzilla-minus-zero")
+	? allPosts.find((post) => post.id.replace(/\.(md|mdx)$/i, "") === "resident-evil")
+	: undefined;
+const leadRelated = editorialPick ?? [...allPosts].sort((a, b) => relevance(b) - relevance(a))[0];
+const relatedPosts: CollectionEntry<"blog">[] = leadRelated ? [leadRelated] : [];
+const selectedCategories = new Set(relatedPosts.map((post) => normalizeTopic(post.data.category)));
 
 for (const post of allPosts) {
 	const postCategory = post.data.category?.trim().toLowerCase();
 
 	if (
+		post.id !== leadRelated?.id &&
 		postCategory &&
 		!selectedCategories.has(postCategory) &&
 		relatedPosts.length < 3
@@ -319,11 +332,11 @@ loading="lazy"
 
 		{relatedPosts.length > 0 && (
 			<aside class="related-posts" aria-labelledby="related-title">
-				<h2 id="related-title">Continue explorando</h2>
+				<h2 id="related-title">Leia também</h2>
 				<ul>
-					{relatedPosts.map((post) => (
+					{relatedPosts.map((post, index) => (
 						<li>
-							<a class="related-card" href={getPostUrl(post.id)}>
+							<a class:list={["related-card", { "related-card-compact": index > 0 }]} href={getPostUrl(post.id)}>
 								{post.data.heroImage ? (
 									<img src={post.data.heroImage} alt="" width="96" height="72" loading="lazy" />
 								) : (
@@ -1003,4 +1016,36 @@ loading="lazy"
   border-radius: 0;
 }
 
+
+	.related-posts h2 {
+		padding-bottom: 8px;
+		border-bottom: 2px solid var(--brand-purple);
+	}
+
+	.related-posts ul {
+		gap: 12px;
+	}
+
+	.related-card-compact {
+		grid-template-columns: minmax(74px, 33%) minmax(0, 1fr);
+		align-items: stretch;
+		border-color: rgba(25, 20, 20, 0.2);
+	}
+
+	.related-card-compact img,
+	.related-card-compact .related-placeholder {
+		height: 100%;
+		min-height: 76px;
+		aspect-ratio: auto;
+		object-fit: cover;
+	}
+
+	.related-card-compact > div {
+		align-self: center;
+		padding: 9px 10px;
+	}
+
+	.related-card-compact h3 {
+		font-size: clamp(14px, 1.1vw, 17px);
+	}
 </style>
