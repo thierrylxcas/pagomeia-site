@@ -6,11 +6,15 @@ pubDate: 2026-12-06
 heroImage: /images/carrie-primeirasimpressoes.png
 author: Thierry Lucas
 category: Séries
+tags:
+  - Carrie
+  - Série
+  - Mike Flanagan
+  - Prime Video
 readingTime: 5 min
 articleType: critica
 rating: "2"
 featured: false
-tags: []
 ---
 # Veja nossas primeiras impressões
 
