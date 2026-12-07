@@ -36,19 +36,19 @@ const popularTags = [...topicCounts.values()]
 			<button type="submit">Buscar</button>
 		</form>
 
-		<nav aria-label="Navegação principal">
+		<nav class="main-nav" aria-label="Navegação principal">
 			<HeaderLink href="/">Início</HeaderLink>
 			<HeaderLink href="/blog">Artigos</HeaderLink>
 			<a class="youtube" href="https://youtube.com/@pagomeia" target="_blank" rel="noopener noreferrer">YouTube</a>
 		</nav>
+		{popularTags.length > 0 && (
+			<nav class="topics" aria-label="Tags mais usadas">
+				{popularTags.map(({ label }) => (
+					<a href={`/blog/?${new URLSearchParams({ tag: label })}`}>{label}</a>
+				))}
+			</nav>
+		)}
 	</div>
-	{popularTags.length > 0 && (
-		<nav class="topics" aria-label="Tags mais usadas">
-			{popularTags.map(({ label }) => (
-				<a href={`/blog/?${new URLSearchParams({ tag: label })}`}>{label}</a>
-			))}
-		</nav>
-	)}
 </header>
 
 <style>
@@ -59,12 +59,12 @@ const popularTags = [...topicCounts.values()]
 
 	.container {
 		width: min(1240px, calc(100% - 48px));
-		min-height: 87px;
 		margin: 0 auto;
-		display: flex;
+		display: grid;
+		grid-template-columns: auto minmax(0, 1fr) auto;
 		align-items: center;
-		justify-content: space-between;
-		gap: 12px;
+		grid-template-rows: minmax(87px, auto);
+		column-gap: 32px;
 	}
 
 	.brand {
@@ -78,7 +78,7 @@ const popularTags = [...topicCounts.values()]
 		border-radius: 0;
 	}
 
-	.container nav {
+	.main-nav {
 		display: flex;
 		align-items: center;
 		flex-wrap: wrap;
@@ -86,7 +86,7 @@ const popularTags = [...topicCounts.values()]
 		gap: 4px;
 	}
 
-	.container nav :global(a) {
+	.main-nav :global(a) {
 		display: inline-flex;
 		align-items: center;
 		min-height: 44px;
@@ -114,9 +114,8 @@ const popularTags = [...topicCounts.values()]
 
 	.menu-search {
 		display: flex;
-		flex: 1 1 430px;
-		max-width: 550px;
 		min-width: 0;
+		margin-block: 6px;
 		border: 1px solid #74696e;
 		background: #2c2528;
 	}
@@ -154,8 +153,8 @@ const popularTags = [...topicCounts.values()]
 		display: flex;
 		justify-content: safe center;
 		gap: 8px;
-		width: min(1240px, calc(100% - 48px));
-		margin: 0 auto;
+		grid-column: 2;
+		min-width: 0;
 		padding: 2px 0 10px;
 		overflow-x: auto;
 	}
@@ -174,16 +173,15 @@ const popularTags = [...topicCounts.values()]
 	.topics a:hover, .topics a:focus-visible { border-color: var(--brand-yellow); color: var(--brand-yellow); }
 
 	@media (max-width: 780px) {
-		.container { flex-wrap: wrap; padding-bottom: 12px; gap: 8px; }
-		.menu-search { order: 1; flex-basis: 100%; max-width: none; }
+		.container { grid-template-columns: auto minmax(0, 1fr); column-gap: 8px; }
+		.menu-search { grid-column: 1 / -1; grid-row: 2; }
+		.topics { grid-column: 1 / -1; grid-row: 3; }
 	}
 
 	@media (max-width: 520px) {
-		.topics { width: calc(100% - 24px); }
-
 		.container {
 			width: calc(100% - 24px);
-			min-height: 72px;
+			grid-template-rows: minmax(72px, auto);
 		}
 
 		.brand img {
@@ -191,7 +189,7 @@ const popularTags = [...topicCounts.values()]
 			height: 54px;
 		}
 
-		.container nav :global(a) {
+		.main-nav :global(a) {
 			padding-inline: 6px;
 			font-size: 0.76rem;
 		}
