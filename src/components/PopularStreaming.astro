@@ -20,11 +20,10 @@ const firstChart = charts[0];
         <button type="button" data-format="movie" aria-pressed={firstChart.format.key === "movie"}>Filmes</button>
         <button type="button" data-format="tv" aria-pressed={firstChart.format.key === "tv"}>Séries</button>
       </div>
-    </div>
-
-    <div class="chart-navigation" data-chart-navigation hidden>
-      <button type="button" data-chart-step="-1" aria-label="Títulos anteriores">←</button>
-      <button type="button" data-chart-step="1" aria-label="Próximos títulos">→</button>
+      <div class="chart-navigation" data-chart-navigation hidden>
+        <button type="button" data-chart-step="-1" aria-label="Títulos anteriores">←</button>
+        <button type="button" data-chart-step="1" aria-label="Próximos títulos">→</button>
+      </div>
     </div>
     {charts.map(({ platform, format, titles }, chartIndex) => (
       <div data-streaming-chart={platform.id + ":" + format.key} hidden={chartIndex !== 0}>
@@ -183,8 +182,12 @@ const firstChart = charts[0];
   }
   .chart-navigation { display: none; }
   @media (max-width: 540px) {
-    .controls { margin-bottom: 12px; }
-    .chart-navigation:not([hidden]) { display: flex; justify-content: flex-end; gap: 8px; margin-bottom: 10px; }
+    .controls { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 10px 6px; margin-bottom: 14px; }
+    .filters:not(.formats) { display: grid; grid-column: 1 / -1; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+    .filters button { min-height: 44px; padding-inline: 8px; }
+    .formats { flex-wrap: nowrap; gap: 4px; }
+    .formats button { font-size: 13px; }
+    .chart-navigation:not([hidden]) { display: flex; gap: 4px; }
     .chart-navigation button { width: 44px; height: 44px; padding: 0; }
     .chart {
       --chart-gap: 10px;
