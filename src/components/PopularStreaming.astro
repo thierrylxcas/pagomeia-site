@@ -22,6 +22,10 @@ const firstChart = charts[0];
       </div>
     </div>
 
+    <div class="chart-navigation" data-chart-navigation hidden>
+      <button type="button" data-chart-step="-1" aria-label="Títulos anteriores">←</button>
+      <button type="button" data-chart-step="1" aria-label="Próximos títulos">→</button>
+    </div>
     {charts.map(({ platform, format, titles }, chartIndex) => (
       <div data-streaming-chart={platform.id + ":" + format.key} hidden={chartIndex !== 0}>
         <ol class="chart" aria-label={`${format.name} populares na ${platform.name}`}>
@@ -50,6 +54,38 @@ const firstChart = charts[0];
     const platforms = Array.from(controls.querySelectorAll<HTMLButtonElement>("button[data-platform]"));
     const formats = Array.from(controls.querySelectorAll<HTMLButtonElement>("button[data-format]"));
     const charts = Array.from(section.querySelectorAll<HTMLElement>("[data-streaming-chart]"));
+    const navigation = section.querySelector<HTMLElement>("[data-chart-navigation]")!;
+    const previous = navigation.querySelector<HTMLButtonElement>('[data-chart-step="-1"]')!;
+    const next = navigation.querySelector<HTMLButtonElement>('[data-chart-step="1"]')!;
+    const tracks = section.querySelectorAll<HTMLOListElement>(".chart");
+    let activeTrack: HTMLOListElement | null = null;
+
+    function updateNavigation() {
+      if (!activeTrack) return;
+      const end = activeTrack.scrollWidth - activeTrack.clientWidth;
+      navigation.hidden = end <= 1;
+      previous.disabled = activeTrack.scrollLeft <= 1;
+      next.disabled = activeTrack.scrollLeft >= end - 1;
+    }
+
+    function move(direction: number) {
+      const first = activeTrack?.firstElementChild;
+      if (!activeTrack || !first) return;
+      const pitch = first.getBoundingClientRect().width + parseFloat(getComputedStyle(activeTrack).columnGap);
+      activeTrack.scrollBy({
+        left: direction * pitch,
+        behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+      });
+    }
+
+    previous.addEventListener("click", () => move(-1));
+    next.addEventListener("click", () => move(1));
+    const resize = new ResizeObserver(updateNavigation);
+    tracks.forEach((track) => {
+      track.addEventListener("scroll", updateNavigation, { passive: true });
+      resize.observe(track);
+    });
+
     let platform = platforms.find((button) => button.getAttribute("aria-pressed") === "true")?.dataset.platform;
     let format = formats.find((button) => button.getAttribute("aria-pressed") === "true")?.dataset.format;
 
@@ -58,6 +94,8 @@ const firstChart = charts[0];
         ?? charts.find((item) => item.dataset.streamingChart?.startsWith(platform + ":"));
       format = chart?.dataset.streamingChart?.split(":")[1];
       charts.forEach((item) => { item.hidden = item !== chart; });
+      activeTrack = chart?.querySelector<HTMLOListElement>(".chart") ?? null;
+      updateNavigation();
       platforms.forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.platform === platform)));
       formats.forEach((button) => {
         button.disabled = !charts.some((item) => item.dataset.streamingChart === platform + ":" + button.dataset.format);
@@ -143,7 +181,23 @@ const firstChart = charts[0];
   @media (max-width: 900px) {
     .chart { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   }
+  .chart-navigation { display: none; }
   @media (max-width: 540px) {
-    .chart { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .controls { margin-bottom: 12px; }
+    .chart-navigation:not([hidden]) { display: flex; justify-content: flex-end; gap: 8px; margin-bottom: 10px; }
+    .chart-navigation button { width: 44px; height: 44px; padding: 0; }
+    .chart {
+      --chart-gap: 10px;
+      grid-template-columns: none;
+      grid-auto-flow: column;
+      grid-auto-columns: calc((100% - 2 * var(--chart-gap)) / 2.5);
+      gap: var(--chart-gap);
+      padding-bottom: 6px;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scrollbar-width: none;
+    }
+    .chart li { min-width: 0; scroll-snap-align: start; overflow-wrap: anywhere; }
+    .chart a:focus-visible { outline-offset: -2px; }
   }
 </style>
