@@ -18,8 +18,8 @@ A série moderniza a história de Carrie e aposta num tom de série colegial. Te
 
 ## O que funciona
 
-Mike Flanagan traz uma direção simples, mas consegue tirar o melhor do elenco. Ótimas atuações. O núcleo principal formado por **Carrie White (Summer H. Howell)**, e a fanática religiosa ([**++Margaret++**](https://www.google.com/search?kgmid=%2Fm%2F027f85z&q=qual+%C3%A9+o+nucleo+principal+da+serie+carrie+da+prime+video+margaret), vivida por Samantha Sloyan) funcionam muito bem. Mesmo eu tendo a sensação de que a Samantha está vivendo o mesmo personagem dela em The Pitt.  
-  
+Mike Flanagan traz uma direção simples, mas consegue tirar o melhor do elenco. Ótimas atuações. O núcleo principal formado por **Carrie White (Summer H. Howell)**, e a fanática religiosa ([**Margaret**](https://www.google.com/search?kgmid=%2Fm%2F027f85z&q=qual+%C3%A9+o+nucleo+principal+da+serie+carrie+da+prime+video+margaret), vivida por **Samantha Sloyan**) funcionam muito bem. Mesmo eu tendo a sensação de que a Samantha está vivendo o mesmo personagem dela em The Pitt.  
+
 ## O que poderia ser melhor
 
 A modernização da história abre margem pra vários plots que ficam sem o devido aprofundamento e acabam com resoluções rasas. Tem trama paralela que ganha mais peso e tempo de tela do que o que a própria Carrie tá enfrentando na escola.
