@@ -1185,9 +1185,9 @@ const regularPosts = featuredPost
 	}
 	.oscar-tag-theme #oscar-tag-panel :global(.oscar) {
 		box-sizing: border-box;
-		width: min(100% - 64px, 1240px);
+		width: min(100% - 64px, 1426px);
 		margin: 0 auto;
-		padding: clamp(20px, 3vw, 36px);
+		padding: clamp(23px, 3.45vw, 41px);
 		border: 0;
 		background: transparent;
 	}
@@ -1198,13 +1198,16 @@ const regularPosts = featuredPost
 	}
 	.oscar-tag-theme #oscar-tag-panel :global(.oscar-heading) { margin-bottom: 18px; }
 	.oscar-tag-theme #oscar-tag-panel :global(.films) {
-		grid-template-columns: repeat(auto-fill, minmax(min(100%, 108px), 1fr));
+		grid-template-columns: repeat(auto-fill, minmax(min(100%, 124px), 1fr));
 		gap: 12px;
 		margin-bottom: 0;
 	}
-	.oscar-tag-theme #oscar-tag-panel :global(.films li) { max-width: 138px; }
+	.oscar-tag-theme #oscar-tag-panel :global(.films li) { max-width: 159px; }
 	.oscar-tag-theme #oscar-tag-panel :global(.films h3),
-	.oscar-tag-theme #oscar-tag-panel :global(.films a) { font-size: .85rem; }
+	.oscar-tag-theme #oscar-tag-panel :global(.films a) { font-size: .98rem; }
+	.oscar-tag-theme #oscar-tag-panel :global(.oscar h2) { font-size: clamp(3rem, 5.75vw, 5.75rem); }
+	.oscar-tag-theme #oscar-tag-panel :global(.subtitle),
+	.oscar-tag-theme #oscar-tag-panel :global(.milestone) { font-size: 1.15rem; }
 
 	.oscar-tag-theme .article-layout {
 		display: grid;
