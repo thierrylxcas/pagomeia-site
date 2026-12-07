@@ -1,5 +1,5 @@
 ---
-title: Michael larga as polêmicas e foca em homenagear o rei do pop
+title: Michael larga as polêmicas e foca em homenagear o rei do pop.
 slug: michael-2026
 description: "Será que o segundo será só Jackson? "
 pubDate: 2026-07-18
