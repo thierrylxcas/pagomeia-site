@@ -98,6 +98,7 @@ const regularPosts = featuredPost
 
 		</section>
 
+		<div class="article-layout">
 		{
 			featuredPost && (
 
@@ -281,6 +282,7 @@ const regularPosts = featuredPost
 			}
 
 		</section>
+		</div>
 
 		<section class="no-results" id="no-results" hidden>
 
@@ -1167,4 +1169,46 @@ const regularPosts = featuredPost
 	.oscar-tag-theme .image-placeholder { background: #382a1c; }
 	.oscar-tag-theme .card:hover,
 	.oscar-tag-theme .featured-card:hover { border-color: #f6d795; }
+
+	.oscar-tag-theme .page { padding-top: 0; }
+	.oscar-tag-theme #oscar-tag-panel :global(.oscar) {
+		margin-bottom: 22px;
+		padding: clamp(20px, 3vw, 36px);
+		border-top: 0;
+	}
+	.oscar-tag-theme #oscar-tag-panel :global(.oscar-heading) { margin-bottom: 18px; }
+	.oscar-tag-theme #oscar-tag-panel :global(.films) {
+		grid-template-columns: repeat(auto-fill, minmax(min(100%, 108px), 1fr));
+		gap: 12px;
+		margin-bottom: 0;
+	}
+	.oscar-tag-theme #oscar-tag-panel :global(.films li) { max-width: 138px; }
+	.oscar-tag-theme #oscar-tag-panel :global(.films h3),
+	.oscar-tag-theme #oscar-tag-panel :global(.films a) { font-size: .85rem; }
+
+	.oscar-tag-theme .article-layout {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 20px;
+		max-width: 960px;
+		margin-inline: auto;
+	}
+	.oscar-tag-theme .article-layout .grid { display: contents; }
+	.oscar-tag-theme .featured-section { margin: 0; }
+	.oscar-tag-theme .featured-card { display: flex; flex-direction: column; height: 100%; min-height: 0; }
+	.oscar-tag-theme .featured-image { min-height: 0; }
+	.oscar-tag-theme .featured-image img { aspect-ratio: 16 / 9; height: auto; }
+	.oscar-tag-theme .featured-badge { display: none; }
+	.oscar-tag-theme .featured-content,
+	.oscar-tag-theme .content { flex: 1; padding: clamp(16px, 2vw, 24px); justify-content: flex-start; }
+	.oscar-tag-theme .featured-content h2,
+	.oscar-tag-theme .content h2 { font-size: clamp(1.25rem, 2.4vw, 1.75rem); line-height: 1.15; }
+	.oscar-tag-theme .featured-content p,
+	.oscar-tag-theme .content p { flex: 1; margin: 14px 0 22px; font-size: .95rem; }
+	.oscar-tag-theme .featured-meta,
+	.oscar-tag-theme .meta { margin-bottom: 12px; }
+
+	@media (max-width: 600px) {
+		.oscar-tag-theme .article-layout { grid-template-columns: 1fr; }
+	}
 </style>
