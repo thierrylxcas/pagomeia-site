@@ -6,11 +6,14 @@ pubDate: 2026-12-06
 heroImage: /images/image-2026-11-16-224017485-1600x900.webp
 author: Thierry Lucas
 category: Filmes
+tags:
+  - Jogos Vorazes
+  - "Filmes "
+  - Francis Lawrence
 readingTime: 5 min
 articleType: critica
 rating: "4"
 featured: false
-tags: []
 ---
 # Veja nossas primeiras impressões
 
