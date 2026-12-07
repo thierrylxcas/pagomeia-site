@@ -13,7 +13,7 @@ const months = await getMonthlyReleases(process.env.TMDB_READ_ACCESS_TOKEN);
 ---
 
 {reviews.length > 0 && (
-  <section class="editorial-panel" aria-labelledby="reviews-title">
+  <section class="editorial-panel" aria-labelledby="reviews-title" data-poster-carousel>
     <div class="panel-heading">
       <h2 id="reviews-title">Críticas</h2>
       {categories.length > 1 && (
@@ -26,7 +26,11 @@ const months = await getMonthlyReleases(process.env.TMDB_READ_ACCESS_TOKEN);
         </label>
       )}
     </div>
-      <ul class="poster-grid" data-reviews>
+      <div class="poster-navigation" hidden>
+        <button type="button" data-poster-step="-1" aria-label="Críticas anteriores">←</button>
+        <button type="button" data-poster-step="1" aria-label="Próximas críticas">→</button>
+      </div>
+      <ul class="poster-grid poster-track" data-reviews tabindex="0" aria-label="Lista de críticas">
         {reviews.map(({ id, data }, index) => (
           <li data-category={data.category} hidden={index >= 6}>
             <a class="review-card" href={`/blog/${id.replace(/\.(md|mdx)$/i, "")}/`}>
@@ -53,14 +57,14 @@ const months = await getMonthlyReleases(process.env.TMDB_READ_ACCESS_TOKEN);
     <h2 id="releases-title">Lançamentos do mês</h2>
   </div>
   {months.map(({ key, movies }, index) => (
-    <div data-cinema-month={key} hidden={index !== 0}>
+    <div data-cinema-month={key} data-poster-carousel hidden={index !== 0}>
       {movies.length ? (
         <>
-        <div class="release-navigation" hidden>
-          <button type="button" data-release-step="-1" aria-label="Lançamentos anteriores">←</button>
-          <button type="button" data-release-step="1" aria-label="Próximos lançamentos">→</button>
+        <div class="poster-navigation" hidden>
+          <button type="button" data-poster-step="-1" aria-label="Lançamentos anteriores">←</button>
+          <button type="button" data-poster-step="1" aria-label="Próximos lançamentos">→</button>
         </div>
-        <ul class="poster-grid release-track" tabindex="0" aria-label="Filmes do mês">
+        <ul class="poster-grid poster-track" tabindex="0" aria-label="Filmes do mês">
           {movies.map((movie) => (
             <li>
               <div class="poster">
@@ -93,13 +97,12 @@ const months = await getMonthlyReleases(process.env.TMDB_READ_ACCESS_TOKEN);
     const current = panels.find((panel) => panel.dataset.cinemaMonth === cinemaMonth());
     if (current) panels.forEach((panel) => { panel.hidden = panel !== current; });
   }
-  for (const panel of panels) {
-    const track = panel.querySelector<HTMLElement>(".release-track");
-    const navigation = panel.querySelector<HTMLElement>(".release-navigation");
-    const previous = navigation?.querySelector<HTMLButtonElement>('[data-release-step="-1"]');
-    const next = navigation?.querySelector<HTMLButtonElement>('[data-release-step="1"]');
-    const first = track?.firstElementChild;
-    if (!track || !navigation || !previous || !next || !first) continue;
+  for (const panel of document.querySelectorAll("[data-poster-carousel]")) {
+    const track = panel.querySelector<HTMLElement>(".poster-track");
+    const navigation = panel.querySelector<HTMLElement>(".poster-navigation");
+    const previous = navigation?.querySelector<HTMLButtonElement>('[data-poster-step="-1"]');
+    const next = navigation?.querySelector<HTMLButtonElement>('[data-poster-step="1"]');
+    if (!track || !navigation || !previous || !next) continue;
 
     const updateNavigation = () => {
       const end = track.scrollWidth - track.clientWidth;
@@ -108,6 +111,8 @@ const months = await getMonthlyReleases(process.env.TMDB_READ_ACCESS_TOKEN);
       next.disabled = track.scrollLeft >= end - 1;
     };
     const move = (direction: number) => {
+      const first = track.querySelector("li:not([hidden])");
+      if (!first) return;
       const pitch = first.getBoundingClientRect().width + parseFloat(getComputedStyle(track).columnGap);
       track.scrollBy({
         left: direction * pitch,
@@ -119,25 +124,27 @@ const months = await getMonthlyReleases(process.env.TMDB_READ_ACCESS_TOKEN);
     track.addEventListener("scroll", updateNavigation, { passive: true });
     new ResizeObserver(updateNavigation).observe(track);
     updateNavigation();
+
+    const select = panel.querySelector<HTMLSelectElement>("[data-category-filter]");
+    if (select) {
+      select.closest("label")!.hidden = false;
+      const cards = track.querySelectorAll<HTMLElement>("[data-category]");
+      select.addEventListener("change", () => {
+        let visible = 0;
+        cards.forEach((card) => {
+          const matches = !select.value || select.value === card.dataset.category;
+          card.hidden = !matches || visible >= 6;
+          if (matches) visible++;
+        });
+        track.scrollLeft = 0;
+        updateNavigation();
+      });
+    }
   }
 
   showCinemaMonth();
   window.addEventListener("pageshow", showCinemaMonth);
   window.setInterval(showCinemaMonth, 60_000);
-
-  const select = document.querySelector<HTMLSelectElement>("[data-category-filter]");
-  if (select) {
-    select.closest("label")!.hidden = false;
-    const cards = document.querySelectorAll<HTMLElement>("[data-reviews] [data-category]");
-    select.addEventListener("change", () => {
-      let visible = 0;
-      cards.forEach((card) => {
-        const matches = !select.value || select.value === card.dataset.category;
-        card.hidden = !matches || visible >= 6;
-        if (matches) visible++;
-      });
-    });
-  }
 </script>
 
 <style>
@@ -148,8 +155,10 @@ const months = await getMonthlyReleases(process.env.TMDB_READ_ACCESS_TOKEN);
     border: 2px solid var(--brand-ink);
     background: var(--brand-yellow);
     color: var(--brand-ink);
+    --poster-control-color: var(--brand-ink);
   }
   .releases {
+    --poster-control-color: var(--brand-cream);
     background: #191414;
     color: var(--brand-cream);
   }
@@ -209,36 +218,36 @@ const months = await getMonthlyReleases(process.env.TMDB_READ_ACCESS_TOKEN);
   @media (max-width: 1000px) {
     .poster-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   }
-  .release-navigation { display: none; }
-  .release-track:focus-visible, .release-navigation button:focus-visible {
-    outline: 2px solid var(--brand-yellow);
+  .poster-navigation { display: none; }
+  .poster-track:focus-visible, .poster-navigation button:focus-visible {
+    outline: 2px solid var(--poster-control-color);
     outline-offset: 2px;
   }
   @media (max-width: 560px) {
     .poster-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .release-navigation:not([hidden]) { display: flex; justify-content: flex-end; gap: 8px; margin-bottom: 10px; }
-    .release-navigation button {
+    .poster-navigation:not([hidden]) { display: flex; justify-content: flex-end; gap: 8px; margin-bottom: 10px; }
+    .poster-navigation button {
       width: 44px;
       height: 44px;
-      border: 1px solid var(--brand-cream);
+      border: 1px solid var(--poster-control-color);
       border-radius: 50%;
       background: transparent;
-      color: var(--brand-cream);
+      color: var(--poster-control-color);
       font: inherit;
       cursor: pointer;
     }
-    .release-navigation button:disabled { opacity: .45; cursor: default; }
-    .release-track {
-      --release-gap: 10px;
+    .poster-navigation button:disabled { opacity: .45; cursor: default; }
+    .poster-track {
+      --poster-gap: 10px;
       grid-template-columns: none;
       grid-auto-flow: column;
-      grid-auto-columns: calc((100% - 2 * var(--release-gap)) / 2.5);
-      gap: var(--release-gap);
+      grid-auto-columns: calc((100% - 2 * var(--poster-gap)) / 2.5);
+      gap: var(--poster-gap);
       padding-bottom: 6px;
       overflow-x: auto;
       scroll-snap-type: x mandatory;
       scrollbar-width: none;
     }
-    .release-track li { min-width: 0; scroll-snap-align: start; overflow-wrap: anywhere; }
+    .poster-track li { min-width: 0; scroll-snap-align: start; overflow-wrap: anywhere; }
   }
 </style>
