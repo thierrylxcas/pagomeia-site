@@ -11,6 +11,8 @@ tags:
   - Filmes
   - Streaming
   - Reviews
+  - "Ryan Gosling "
+  - Oscar 2027
 readingTime: 5 min
 rating: "5"
 featured: true
