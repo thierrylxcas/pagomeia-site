@@ -1,5 +1,5 @@
 ---
-title: Carrie tem Mike Flanagan deixando de lado o terror
+title: Carrie tem Mike Flanagan deixando de lado o terror.
 slug: carrie-serie
 description: "Tire a mão do controle e coloque ela na consciência. "
 pubDate: 2026-11-16
