@@ -5,7 +5,7 @@ const { onTagPage = false } = Astro.props;
 const films = season.films ?? [];
 const isPrediction = season.phase === "palpites";
 const isResult = season.phase === "resultado";
-const subtitle = isPrediction ? "Palpites para Melhor Filme" : isResult ? "Resultado de Melhor Filme" : "Indicados a Melhor Filme";
+const subtitle = isPrediction ? "Palpites do Clubinho" : isResult ? "Resultado de Melhor Filme" : "Indicados a Melhor Filme";
 const milestone = isPrediction ? "Indicados em 21 de janeiro" : "Cerimônia em 14 de março";
 const deadline = isPrediction ? "2027-01-21T00:00:00-03:00" : "2027-03-14T00:00:00-03:00";
 ---
@@ -15,7 +15,7 @@ const deadline = isPrediction ? "2027-01-21T00:00:00-03:00" : "2027-03-14T00:00:
     <div>
       <p class="edition">99ª edição</p>
       <h2 id="oscar-title">Oscar 2027</h2>
-      <p class="subtitle">{subtitle}{isPrediction && " · Palpites do PagoMeia"}</p>
+      <p class="subtitle">{subtitle}</p>
     </div>
     {!isResult && (
       <div class="milestone">
