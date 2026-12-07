@@ -4,6 +4,7 @@ import {
 	type CollectionEntry,
 } from "astro:content";
 
+import ArticleSharing from "../components/ArticleSharing.astro";
 import BaseHead from "../components/BaseHead.astro";
 import Footer from "../components/Footer.astro";
 import FormattedDate from "../components/FormattedDate.astro";
@@ -73,7 +74,7 @@ const readingTime = Math.max(1, Math.ceil(wordCount / 220));
  * 1. Remove o artigo atual.
  * 2. Ordena pelos mais recentes.
  * 3. Destaca uma leitura relacionada e diversifica os cards seguintes.
- * 4. Completa até 3 recomendações caso não existam 3 categorias.
+ * 4. Completa até cinco recomendações com os artigos restantes.
  */
 
 const allPosts = (await getCollection("blog"))
@@ -96,6 +97,7 @@ const editorialPick = Astro.url.pathname.replace(/\/$/, "").endsWith("/blog/godz
 	? allPosts.find((post) => post.id.replace(/\.(md|mdx)$/i, "") === "resident-evil")
 	: undefined;
 const leadRelated = editorialPick ?? [...allPosts].sort((a, b) => relevance(b) - relevance(a))[0];
+const relatedLimit = 5;
 const relatedPosts: CollectionEntry<"blog">[] = leadRelated ? [leadRelated] : [];
 const selectedCategories = new Set(relatedPosts.map((post) => normalizeTopic(post.data.category)));
 
@@ -106,20 +108,20 @@ for (const post of allPosts) {
 		post.id !== leadRelated?.id &&
 		postCategory &&
 		!selectedCategories.has(postCategory) &&
-		relatedPosts.length < 3
+		relatedPosts.length < relatedLimit
 	) {
 		relatedPosts.push(post);
 		selectedCategories.add(postCategory);
 	}
 }
 
-if (relatedPosts.length < 3) {
+if (relatedPosts.length < relatedLimit) {
 	const selectedIds = new Set(relatedPosts.map((post) => post.id));
 
 	for (const post of allPosts) {
 		if (
 			!selectedIds.has(post.id) &&
-			relatedPosts.length < 3
+			relatedPosts.length < relatedLimit
 		) {
 			relatedPosts.push(post);
 			selectedIds.add(post.id);
@@ -286,6 +288,8 @@ const getPostUrl = (postId: string) =>
 						</section>
 					)
 				}
+
+				<ArticleSharing title={title} category={category} cover={heroImage} />
 
 				<section class="channel-cta">
 					<div class="channel-brand">
@@ -1035,7 +1039,7 @@ loading="lazy"
 	.related-card-compact img,
 	.related-card-compact .related-placeholder {
 		height: 100%;
-		min-height: 76px;
+		min-height: clamp(104px, 9vw, 132px);
 		aspect-ratio: auto;
 		object-fit: cover;
 	}
