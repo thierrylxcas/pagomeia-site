@@ -96,9 +96,15 @@ const whatsapp = "https://wa.me/?text=" + encodeURIComponent(title + "\n" + url)
 
     context.fillStyle = "#ffd526";
     context.fillRect(80, 936, 920, 560);
-    context.fillStyle = "#191414";
+    const category = (section.dataset.shareCategory ?? "Artigo").toLocaleUpperCase("pt-BR");
     context.font = "800 27px system-ui";
-    context.fillText((section.dataset.shareCategory ?? "Artigo").toLocaleUpperCase("pt-BR"), 120, 986, 840);
+    const categoryWidth = Math.min(840, Math.ceil(context.measureText(category).width) + 36);
+    context.fillStyle = "#6025ff";
+    context.fillRect(120, 960, categoryWidth, 48);
+    context.fillStyle = "#fff0d6";
+    context.fillText(category, 138, 984, categoryWidth - 36);
+
+    context.fillStyle = "#191414";
 
     const title = section.dataset.shareTitle ?? "";
     let fontSize = 68;
@@ -113,7 +119,7 @@ const whatsapp = "https://wa.me/?text=" + encodeURIComponent(title + "\n" + url)
       lines = lines.slice(0, 4);
       lines[3] += "…";
     }
-    const titleTop = 1045;
+    const titleTop = 1078;
     const titleStep = fontSize + 8;
     lines.forEach((line, index) => context.fillText(line, 120, titleTop + index * titleStep, 840));
 
@@ -123,7 +129,7 @@ const whatsapp = "https://wa.me/?text=" + encodeURIComponent(title + "\n" + url)
       const summary = wrapText(context, description, 840);
       const visibleLines = summary.slice(0, 4);
       if (summary.length > 4) visibleLines[3] += "…";
-      const descriptionTop = titleTop + (lines.length - 1) * titleStep + 68;
+      const descriptionTop = titleTop + (lines.length - 1) * titleStep + 88;
       visibleLines.forEach((line, index) => context.fillText(line, 120, descriptionTop + index * 41, 840));
     }
 
