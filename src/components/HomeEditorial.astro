@@ -55,7 +55,12 @@ const months = await getMonthlyReleases(process.env.TMDB_READ_ACCESS_TOKEN);
   {months.map(({ key, movies }, index) => (
     <div data-cinema-month={key} hidden={index !== 0}>
       {movies.length ? (
-        <ul class="poster-grid">
+        <>
+        <div class="release-navigation" hidden>
+          <button type="button" data-release-step="-1" aria-label="Lançamentos anteriores">←</button>
+          <button type="button" data-release-step="1" aria-label="Próximos lançamentos">→</button>
+        </div>
+        <ul class="poster-grid release-track" tabindex="0" aria-label="Filmes do mês">
           {movies.map((movie) => (
             <li>
               <div class="poster">
@@ -66,6 +71,7 @@ const months = await getMonthlyReleases(process.env.TMDB_READ_ACCESS_TOKEN);
             </li>
           ))}
         </ul>
+        </>
       ) : <p>Calendário indisponível no momento.</p>}
     </div>
   ))}
@@ -87,6 +93,34 @@ const months = await getMonthlyReleases(process.env.TMDB_READ_ACCESS_TOKEN);
     const current = panels.find((panel) => panel.dataset.cinemaMonth === cinemaMonth());
     if (current) panels.forEach((panel) => { panel.hidden = panel !== current; });
   }
+  for (const panel of panels) {
+    const track = panel.querySelector<HTMLElement>(".release-track");
+    const navigation = panel.querySelector<HTMLElement>(".release-navigation");
+    const previous = navigation?.querySelector<HTMLButtonElement>('[data-release-step="-1"]');
+    const next = navigation?.querySelector<HTMLButtonElement>('[data-release-step="1"]');
+    const first = track?.firstElementChild;
+    if (!track || !navigation || !previous || !next || !first) continue;
+
+    const updateNavigation = () => {
+      const end = track.scrollWidth - track.clientWidth;
+      navigation.hidden = end <= 1;
+      previous.disabled = track.scrollLeft <= 1;
+      next.disabled = track.scrollLeft >= end - 1;
+    };
+    const move = (direction: number) => {
+      const pitch = first.getBoundingClientRect().width + parseFloat(getComputedStyle(track).columnGap);
+      track.scrollBy({
+        left: direction * pitch,
+        behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+      });
+    };
+    previous.addEventListener("click", () => move(-1));
+    next.addEventListener("click", () => move(1));
+    track.addEventListener("scroll", updateNavigation, { passive: true });
+    new ResizeObserver(updateNavigation).observe(track);
+    updateNavigation();
+  }
+
   showCinemaMonth();
   window.addEventListener("pageshow", showCinemaMonth);
   window.setInterval(showCinemaMonth, 60_000);
@@ -175,7 +209,36 @@ const months = await getMonthlyReleases(process.env.TMDB_READ_ACCESS_TOKEN);
   @media (max-width: 1000px) {
     .poster-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   }
+  .release-navigation { display: none; }
+  .release-track:focus-visible, .release-navigation button:focus-visible {
+    outline: 2px solid var(--brand-yellow);
+    outline-offset: 2px;
+  }
   @media (max-width: 560px) {
     .poster-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .release-navigation:not([hidden]) { display: flex; justify-content: flex-end; gap: 8px; margin-bottom: 10px; }
+    .release-navigation button {
+      width: 44px;
+      height: 44px;
+      border: 1px solid var(--brand-cream);
+      border-radius: 50%;
+      background: transparent;
+      color: var(--brand-cream);
+      font: inherit;
+      cursor: pointer;
+    }
+    .release-navigation button:disabled { opacity: .45; cursor: default; }
+    .release-track {
+      --release-gap: 10px;
+      grid-template-columns: none;
+      grid-auto-flow: column;
+      grid-auto-columns: calc((100% - 2 * var(--release-gap)) / 2.5);
+      gap: var(--release-gap);
+      padding-bottom: 6px;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scrollbar-width: none;
+    }
+    .release-track li { min-width: 0; scroll-snap-align: start; overflow-wrap: anywhere; }
   }
 </style>
