@@ -1,38 +1,28 @@
 ---
 interface Props {
   title: string;
+  description: string;
   category: string;
   cover?: string;
 }
 
-const { title, category, cover } = Astro.props;
+const { title, description, category, cover } = Astro.props;
 const url = new URL(Astro.url.pathname, Astro.site ?? Astro.url.origin).href;
 const whatsapp = "https://wa.me/?text=" + encodeURIComponent(title + "\n" + url);
 ---
 
 <section class="article-sharing" aria-labelledby="article-sharing-title"
-  data-share-title={title} data-share-category={category} data-share-cover={cover}
+  data-share-title={title} data-share-description={description} data-share-category={category} data-share-cover={cover}
   data-share-url={url} data-share-logo={import.meta.env.BASE_URL + "images/pagomeia-logo.webp"}>
   <h2 id="article-sharing-title">Compartilhe este artigo</h2>
   <div class="share-actions">
     <a href={whatsapp} target="_blank" rel="noopener noreferrer">WhatsApp</a>
     <button type="button" data-copy-link hidden>Copiar link</button>
-    <button type="button" class="story-button" data-create-story aria-controls="article-story" aria-expanded="false" hidden>
+    <button type="button" class="story-button" data-create-story hidden>
       Instagram Stories
     </button>
   </div>
   <p class="share-status" role="status" hidden></p>
-  <div class="story-panel" id="article-story" hidden>
-    <img class="story-preview" alt="Prévia da arte vertical do artigo para Stories" width="1080" height="1920" />
-    <div>
-      <h3>Arte para Stories</h3>
-      <p>Salve a arte, abra no Instagram e use o adesivo de link para adicionar o endereço do artigo.</p>
-      <div class="share-actions">
-        <a data-download-story download="pagomeia-story.png">Baixar PNG</a>
-        <button type="button" data-native-share hidden>Compartilhar imagem</button>
-      </div>
-    </div>
-  </div>
 </section>
 
 <script>
@@ -59,7 +49,7 @@ const whatsapp = "https://wa.me/?text=" + encodeURIComponent(title + "\n" + url)
       (image.naturalHeight - cropHeight) / 2, cropWidth, cropHeight, 80, 356, width, height);
   }
 
-  function wrapTitle(context: CanvasRenderingContext2D, title: string, width: number) {
+  function wrapText(context: CanvasRenderingContext2D, title: string, width: number) {
     const lines: string[] = [];
     let line = "";
     for (const word of title.trim().split(/\s+/)) {
@@ -91,11 +81,13 @@ const whatsapp = "https://wa.me/?text=" + encodeURIComponent(title + "\n" + url)
     if (logo) {
       const width = Math.min(290, 104 * logo.naturalWidth / logo.naturalHeight);
       const height = width * logo.naturalHeight / logo.naturalWidth;
-      context.drawImage(logo, 80, 202 + (104 - height) / 2, width, height);
+      context.drawImage(logo, (1080 - width) / 2, 202 + (104 - height) / 2, width, height);
     } else {
       context.fillStyle = "#fff0d6";
       context.font = "900 68px system-ui";
-      context.fillText("PagoMeia", 80, 254, 820);
+      context.textAlign = "center";
+      context.fillText("PagoMeia", 540, 254, 820);
+      context.textAlign = "left";
     }
 
     context.fillStyle = "#6025ff";
@@ -103,29 +95,44 @@ const whatsapp = "https://wa.me/?text=" + encodeURIComponent(title + "\n" + url)
     if (cover) drawCover(context, cover);
 
     context.fillStyle = "#ffd526";
-    context.fillRect(80, 936, 920, 480);
+    context.fillRect(80, 936, 920, 560);
     context.fillStyle = "#191414";
     context.font = "800 27px system-ui";
-    context.fillText((section.dataset.shareCategory ?? "Artigo").toLocaleUpperCase("pt-BR"), 120, 993, 840);
+    context.fillText((section.dataset.shareCategory ?? "Artigo").toLocaleUpperCase("pt-BR"), 120, 986, 840);
 
     const title = section.dataset.shareTitle ?? "";
-    let fontSize = 76;
+    let fontSize = 68;
     let lines: string[] = [];
     do {
       context.font = `900 ${fontSize}px system-ui`;
-      lines = wrapTitle(context, title, 840);
-      if (lines.length <= 4 || fontSize === 54) break;
+      lines = wrapText(context, title, 840);
+      if (lines.length <= 3 || fontSize === 48) break;
       fontSize -= 2;
-    } while (fontSize >= 54);
-    if (lines.length > 5) {
-      lines = lines.slice(0, 5);
-      lines[4] += "…";
+    } while (fontSize >= 48);
+    if (lines.length > 4) {
+      lines = lines.slice(0, 4);
+      lines[3] += "…";
     }
-    lines.forEach((line, index) => context.fillText(line, 120, 1070 + index * (fontSize + 10), 840));
+    const titleTop = 1045;
+    const titleStep = fontSize + 8;
+    lines.forEach((line, index) => context.fillText(line, 120, titleTop + index * titleStep, 840));
 
+    const description = section.dataset.shareDescription?.trim();
+    if (description) {
+      context.font = "500 33px system-ui";
+      const summary = wrapText(context, description, 840);
+      const visibleLines = summary.slice(0, 4);
+      if (summary.length > 4) visibleLines[3] += "…";
+      const descriptionTop = titleTop + (lines.length - 1) * titleStep + 68;
+      visibleLines.forEach((line, index) => context.fillText(line, 120, descriptionTop + index * 41, 840));
+    }
+
+    context.fillStyle = "#6025ff";
+    context.fillRect(80, 1520, 920, 128);
     context.fillStyle = "#fff0d6";
     context.font = "800 36px system-ui";
-    context.fillText(new URL(section.dataset.shareUrl!).hostname, 80, 1528, 920);
+    context.textAlign = "center";
+    context.fillText("Leia o artigo completo em pagomeia.com", 540, 1584, 840);
 
     return new Promise((resolve, reject) => {
       canvas.toBlob((blob) => blob ? resolve(blob) : reject(new Error("Imagem indisponível")), "image/png");
@@ -138,10 +145,6 @@ const whatsapp = "https://wa.me/?text=" + encodeURIComponent(title + "\n" + url)
     const copy = section.querySelector<HTMLButtonElement>("[data-copy-link]")!;
     const story = section.querySelector<HTMLButtonElement>("[data-create-story]")!;
     const status = section.querySelector<HTMLElement>(".share-status")!;
-    const panel = section.querySelector<HTMLElement>(".story-panel")!;
-    const preview = section.querySelector<HTMLImageElement>(".story-preview")!;
-    const download = section.querySelector<HTMLAnchorElement>("[data-download-story]")!;
-    const nativeShare = section.querySelector<HTMLButtonElement>("[data-native-share]")!;
     let storyFile: File | undefined;
 
     function announce(message: string) {
@@ -161,41 +164,42 @@ const whatsapp = "https://wa.me/?text=" + encodeURIComponent(title + "\n" + url)
     });
 
     story.addEventListener("click", async () => {
-      if (storyFile) {
-        panel.hidden = !panel.hidden;
-        story.setAttribute("aria-expanded", String(!panel.hidden));
-        return;
-      }
-
       story.disabled = true;
-      announce("Preparando a arte…");
       try {
-        const blob = await makeStory(section);
-        const slug = new URL(url).pathname.split("/").filter(Boolean).at(-1) ?? "artigo";
-        storyFile = new File([blob], "pagomeia-" + slug + "-story.png", { type: "image/png" });
-        const imageUrl = URL.createObjectURL(blob);
-        preview.src = imageUrl;
+        if (!storyFile) {
+          announce("Preparando a arte…");
+          const blob = await makeStory(section);
+          const slug = new URL(url).pathname.split("/").filter(Boolean).at(-1) ?? "artigo";
+          storyFile = new File([blob], "pagomeia-" + slug + "-story.png", { type: "image/png" });
+        }
+
+        const shareData = { files: [storyFile] };
+        if (navigator.share && navigator.canShare?.(shareData)) {
+          try {
+            await navigator.share(shareData);
+            announce("Use o adesivo de link no Story para adicionar o endereço do artigo.");
+            return;
+          } catch (error) {
+            if (error instanceof DOMException && error.name === "AbortError") {
+              status.hidden = true;
+              return;
+            }
+          }
+        }
+
+        const download = document.createElement("a");
+        const imageUrl = URL.createObjectURL(storyFile);
         download.href = imageUrl;
         download.download = storyFile.name;
-        nativeShare.hidden = !navigator.canShare?.({ files: [storyFile] });
-        panel.hidden = false;
-        story.setAttribute("aria-expanded", "true");
-        announce("Arte pronta para salvar ou compartilhar.");
+        document.body.append(download);
+        download.click();
+        download.remove();
+        window.setTimeout(() => URL.revokeObjectURL(imageUrl), 60_000);
+        announce("PNG pronto. Abra a imagem no Instagram e use o adesivo de link para adicionar o artigo.");
       } catch {
         announce("Não foi possível gerar a arte. Tente novamente ou copie o link.");
       } finally {
         story.disabled = false;
-      }
-    });
-
-    nativeShare.addEventListener("click", async () => {
-      if (!storyFile) return;
-      try {
-        await navigator.share({ files: [storyFile] });
-      } catch (error) {
-        if (!(error instanceof DOMException && error.name === "AbortError")) {
-          announce("Use Baixar PNG para salvar a arte.");
-        }
       }
     });
   }
@@ -220,18 +224,4 @@ const whatsapp = "https://wa.me/?text=" + encodeURIComponent(title + "\n" + url)
   .share-actions a:hover, .share-actions button:hover { background: var(--brand-yellow); }
   .share-actions button:disabled { cursor: wait; }
   .share-status { margin: 8px 0 0; font-size: 13px; overflow-wrap: anywhere; }
-  .story-panel {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 18px;
-    margin-top: 14px;
-    padding: 14px;
-    border: 1px solid var(--brand-ink);
-  }
-  .story-panel[hidden], .share-actions [hidden] { display: none; }
-  .story-panel > div { flex: 1 1 200px; }
-  .story-preview { width: 135px; height: auto; border-radius: 0; }
-  .story-panel h3 { margin: 0; }
-  .story-panel p { margin: 8px 0; font-size: 14px; }
 </style>
