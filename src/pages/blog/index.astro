@@ -1170,11 +1170,31 @@ const regularPosts = featuredPost
 	.oscar-tag-theme .card:hover,
 	.oscar-tag-theme .featured-card:hover { border-color: #f6d795; }
 
-	.oscar-tag-theme .page { padding-top: 0; }
-	.oscar-tag-theme #oscar-tag-panel :global(.oscar) {
+	.oscar-tag-theme .page {
+		width: 100%;
+		max-width: none;
+		padding-top: 0;
+	}
+	.oscar-tag-theme .page > :not(#oscar-tag-panel) {
+		width: min(100% - 64px, 1240px);
+		margin-inline: auto;
+	}
+	.oscar-tag-theme #oscar-tag-panel {
 		margin-bottom: 22px;
+		background: radial-gradient(ellipse at 85% 0, #41311c, transparent 64%), #151212;
+	}
+	.oscar-tag-theme #oscar-tag-panel :global(.oscar) {
+		box-sizing: border-box;
+		width: min(100% - 64px, 1240px);
+		margin: 0 auto;
 		padding: clamp(20px, 3vw, 36px);
-		border-top: 0;
+		border: 0;
+		background: transparent;
+	}
+
+	@media (max-width: 700px) {
+		.oscar-tag-theme .page > :not(#oscar-tag-panel),
+		.oscar-tag-theme #oscar-tag-panel :global(.oscar) { width: min(100% - 28px, 600px); }
 	}
 	.oscar-tag-theme #oscar-tag-panel :global(.oscar-heading) { margin-bottom: 18px; }
 	.oscar-tag-theme #oscar-tag-panel :global(.films) {
