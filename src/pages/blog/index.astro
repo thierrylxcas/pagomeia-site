@@ -52,19 +52,21 @@ const regularPosts = featuredPost
 
 		<section class="hero">
 
-			<span class="hero-label">
+			<span class="hero-label regular-blog-intro">
 				BLOG
 			</span>
 
-			<h1>
+			<h1 class="regular-blog-intro">
 				Artigos do PagoMeia
 			</h1>
 
-			<p>
+			<p class="regular-blog-intro">
 				Conteúdos sobre filmes, séries, animes, games,
 				listas, curiosidades e tudo que faz parte do
 				universo do canal.
 			</p>
+
+			<h1 class="oscar-blog-intro">Artigos sobre o Oscar 2027</h1>
 
 			<div class="search-wrapper">
 
@@ -324,7 +326,9 @@ const regularPosts = featuredPost
 			}
 
 			const searchTerm = normalizeArticleSearch(searchInput.value);
-			if (oscarPanel) oscarPanel.hidden = normalizeArticleSearch(selectedTag) !== "oscar 2027";
+			const isOscarTag = normalizeArticleSearch(selectedTag) === "oscar 2027";
+			document.body.classList.toggle("oscar-tag-theme", isOscarTag);
+			if (oscarPanel) oscarPanel.hidden = !isOscarTag;
 			let visiblePosts = 0;
 
 			searchablePosts.forEach((post) => {
@@ -1101,4 +1105,66 @@ const regularPosts = featuredPost
 
 	}
 
+
+	.oscar-blog-intro { display: none; }
+
+	body.oscar-tag-theme {
+		--brand-purple: #bd9452;
+		--brand-yellow: #f6d795;
+		background: radial-gradient(ellipse at 50% 0, #37291c, #151212 55rem);
+		color: #fff5e2;
+	}
+
+	.oscar-tag-theme .page { max-width: 1240px; }
+	.oscar-tag-theme .regular-blog-intro { display: none; }
+	.oscar-tag-theme .hero { margin-block: 0 36px; }
+	.oscar-tag-theme .hero .oscar-blog-intro {
+		display: block;
+		margin: 0;
+		color: #fff5e2;
+		font: 500 clamp(2rem, 5vw, 3.75rem)/1.08 Georgia, serif;
+		letter-spacing: -.025em;
+	}
+	.oscar-tag-theme .search-wrapper { margin-top: 20px; }
+	.oscar-tag-theme .search-wrapper input,
+	.oscar-tag-theme .card,
+	.oscar-tag-theme .featured-card {
+		background: #211b17;
+		color: #fff5e2;
+		border-color: #786041;
+		border-radius: 4px;
+		box-shadow: none;
+	}
+	.oscar-tag-theme .search-wrapper input:focus-visible,
+	.oscar-tag-theme .featured-card:focus-visible,
+	.oscar-tag-theme .card:focus-visible {
+		outline: 2px solid #f6d795;
+		outline-offset: 3px;
+	}
+	.oscar-tag-theme .search-icon { stroke: #d7c29f; }
+	.oscar-tag-theme .search-wrapper input::placeholder,
+	.oscar-tag-theme .result-count,
+	.oscar-tag-theme .meta,
+	.oscar-tag-theme .featured-meta,
+	.oscar-tag-theme .featured-content p,
+	.oscar-tag-theme .content p,
+	.oscar-tag-theme .no-results p { color: #d7c29f; }
+
+	.oscar-tag-theme .featured-content h2,
+	.oscar-tag-theme .content h2 {
+		color: #fff5e2;
+		font-family: Georgia, serif;
+		font-weight: 500;
+	}
+	.oscar-tag-theme .category,
+	.oscar-tag-theme .featured-badge {
+		background: #f6d795;
+		color: #261b10;
+	}
+	.oscar-tag-theme .read { color: #f6d795; }
+	.oscar-tag-theme .featured-image,
+	.oscar-tag-theme .card-image,
+	.oscar-tag-theme .image-placeholder { background: #382a1c; }
+	.oscar-tag-theme .card:hover,
+	.oscar-tag-theme .featured-card:hover { border-color: #f6d795; }
 </style>
