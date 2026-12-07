@@ -5,6 +5,7 @@ import { getCollection } from "astro:content";
 import BaseHead from "../../components/BaseHead.astro";
 import Footer from "../../components/Footer.astro";
 import Header from "../../components/Header.astro";
+import OscarPicks from "../../components/OscarPicks.astro";
 import FormattedDate from "../../components/FormattedDate.astro";
 
 import {
@@ -44,6 +45,10 @@ const regularPosts = featuredPost
 	<Header />
 
 	<main class="page">
+
+		<div id="oscar-tag-panel" hidden>
+			<OscarPicks onTagPage />
+		</div>
 
 		<section class="hero">
 
@@ -304,6 +309,7 @@ const regularPosts = featuredPost
 		);
 		const noResults = document.querySelector("#no-results");
 		const resultCount = document.querySelector("#result-count");
+		const oscarPanel = document.querySelector<HTMLElement>("#oscar-tag-panel");
 
 		const params = new URLSearchParams(window.location.search);
 		let selectedTag = params.get("tag")?.trim() ?? "";
@@ -318,6 +324,7 @@ const regularPosts = featuredPost
 			}
 
 			const searchTerm = normalizeArticleSearch(searchInput.value);
+			if (oscarPanel) oscarPanel.hidden = normalizeArticleSearch(selectedTag) !== "oscar 2027";
 			let visiblePosts = 0;
 
 			searchablePosts.forEach((post) => {

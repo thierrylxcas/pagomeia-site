@@ -173,3 +173,37 @@ content:
             - jpeg
             - png
             - webp
+  - name: oscar_2027
+    label: Palpites do PagoMeia
+    type: file
+    path: src/data/oscar-2027.json
+    fields:
+      - name: phase
+        label: Fase da temporada
+        type: select
+        required: true
+        options:
+          values:
+            - value: palpites
+              label: Palpites
+            - value: indicados
+              label: Indicados oficiais
+            - value: resultado
+              label: Resultado (primeiro filme é o vencedor)
+      - name: films
+        label: Filmes
+        type: object
+        list: true
+        description: "Reordene os filmes para atualizar os palpites. Na fase Resultado, coloque o vencedor em primeiro."
+        fields:
+          - name: title
+            label: Título
+            type: string
+            required: true
+          - name: poster
+            label: Pôster vertical
+            type: image
+          - name: article
+            label: Slug da crítica
+            type: string
+            description: "Opcional. Exemplo: a-odisseia"

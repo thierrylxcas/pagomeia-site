@@ -1,0 +1,15 @@
+{
+  "phase": "palpites",
+  "films": [
+    {
+      "title": "A Odisseia",
+      "poster": "/images/theodysseymovieposterhdwallpaperuhdpapercom5305o28nrsvy.jpg",
+      "article": "a-odisseia"
+    },
+    {
+      "title": "Devoradores de Estrelas",
+      "poster": "/images/devoradores-de-estrelas-com-ryan-gosling-estreia-nos-streamings-divulgacao.jpg",
+      "article": "devoradores-de-estrela"
+    }
+  ]
+}
