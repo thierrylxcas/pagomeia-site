@@ -2,7 +2,7 @@
 title: "A Morte do Demônio: Em Chamas vale a pena?"
 slug: evil-dead-burn
 description: Achamos do balacobaco?
-pubDate: 2026-07-18
+pubDate: 2026-07-16
 heroImage: /images/a-morte-do-demonio-em-chamas-6o-filme-da-franquia-evil-dead-estreia-nos-cinemas-divulgacaosony-pictures-1.jpg
 youtube: https://www.youtube.com/watch?v=RsCk9jddcuE&t=162s
 author: Thierry Lucas
