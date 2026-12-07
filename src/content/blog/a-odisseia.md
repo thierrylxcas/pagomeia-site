@@ -11,6 +11,8 @@ tags:
   - Filmes
   - Reviews
   - Cinema
+  - Oscar 2027
+  - Christopher Nolan
 readingTime: 5 min
 rating: "5"
 featured: true
