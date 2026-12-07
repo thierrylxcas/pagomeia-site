@@ -1,5 +1,5 @@
 ---
-title: Backrooms traz A24 de volta pros holofotes
+title: Backrooms traz A24 de volta pros holofotes.
 slug: backrooms
 description: >-
   Kane Parsons em sua estréia no cinema disponta com um dos filmes mais
