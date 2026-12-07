@@ -3,7 +3,7 @@ title: Michael larga as polêmicas e foca em homenagear o rei do pop
 slug: michael-2026
 description: "Será que o segundo será só Jackson? "
 pubDate: 2026-07-18
-heroImage: /images/michael-2026-5k-768x1024-25965.jpg
+heroImage: /images/84fdd6c1079785d20073ba166245db58.jpg
 youtube: https://www.youtube.com/watch?v=v_ClR8h3T-E
 author: Clubinho
 category: Cultura Pop
