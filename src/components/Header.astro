@@ -152,20 +152,18 @@ const popularTags = [...topicCounts.values()]
 
 	.topics {
 		display: flex;
-		align-items: center;
-		gap: clamp(14px, 2vw, 28px);
+		justify-content: safe center;
+		gap: 8px;
 		width: min(1240px, calc(100% - 48px));
 		margin: 0 auto;
-		padding: 4px 0;
-		background: #272122;
+		padding: 2px 0 10px;
 		overflow-x: auto;
 	}
 
 	.topics a {
 		flex: none;
-		display: inline-flex;
-		align-items: center;
-		min-height: 36px;
+		padding: 5px 10px;
+		border: 1px solid #74696e;
 		color: var(--brand-cream);
 		font-size: .8rem;
 		font-weight: 700;
@@ -173,8 +171,7 @@ const popularTags = [...topicCounts.values()]
 		white-space: nowrap;
 	}
 
-	.topics a:last-child { margin-right: 12px; }
-	.topics a:hover, .topics a:focus-visible { color: var(--brand-yellow); }
+	.topics a:hover, .topics a:focus-visible { border-color: var(--brand-yellow); color: var(--brand-yellow); }
 
 	@media (max-width: 780px) {
 		.container { flex-wrap: wrap; padding-bottom: 12px; gap: 8px; }
