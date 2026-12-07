@@ -7,7 +7,7 @@ description: >-
 pubDate: 2026-10-12
 heroImage: /images/a24-backrooms.jpg
 author: Thierry Lucas
-category: Cultura Pop
+category: Terror
 tags:
   - Backrooms
   - Kane Parsons
