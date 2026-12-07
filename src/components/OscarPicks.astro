@@ -25,7 +25,11 @@ const deadline = isPrediction ? "2027-01-21T00:00:00-03:00" : "2027-03-14T00:00:
     )}
   </header>
   {films.length > 0 && (
-    <ol class="films" role="list">
+    <div class="film-controls" hidden>
+      <button type="button" data-film-step="-1" aria-label="Filmes anteriores">←</button>
+      <button type="button" data-film-step="1" aria-label="Próximos filmes">→</button>
+    </div>
+    <ol class="films" role="list" tabindex="0" aria-label="Filmes do Oscar">
       {films.map(({title, poster, article}, index) => (
         <li>
           <div class="poster">
@@ -43,6 +47,34 @@ const deadline = isPrediction ? "2027-01-21T00:00:00-03:00" : "2027-03-14T00:00:
 </section>
 
 <script>
+  for (const panel of document.querySelectorAll(".oscar")) {
+    const track = panel.querySelector<HTMLOListElement>(".films");
+    const controls = panel.querySelector<HTMLElement>(".film-controls");
+    const previous = controls?.querySelector<HTMLButtonElement>('[data-film-step="-1"]');
+    const next = controls?.querySelector<HTMLButtonElement>('[data-film-step="1"]');
+    if (!track || !controls || !previous || !next || !track.firstElementChild) continue;
+
+    const updateControls = () => {
+      const end = track.scrollWidth - track.clientWidth;
+      controls.hidden = end <= 1;
+      previous.disabled = track.scrollLeft <= 1;
+      next.disabled = track.scrollLeft >= end - 1;
+    };
+    const move = (direction: number) => {
+      const width = track.firstElementChild?.getBoundingClientRect().width ?? 0;
+      const gap = parseFloat(getComputedStyle(track).columnGap);
+      track.scrollBy({
+        left: direction * (width + gap),
+        behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+      });
+    };
+    previous.addEventListener("click", () => move(-1));
+    next.addEventListener("click", () => move(1));
+    track.addEventListener("scroll", updateControls, { passive: true });
+    new ResizeObserver(updateControls).observe(track);
+    updateControls();
+  }
+
   for (const timer of document.querySelectorAll<HTMLElement>("[data-oscar-countdown]")) {
     const deadline = Date.parse(timer.dataset.oscarCountdown ?? "");
     const updateCountdown = () => {
@@ -70,8 +102,34 @@ const deadline = isPrediction ? "2027-01-21T00:00:00-03:00" : "2027-03-14T00:00:
   .milestone { display: grid; gap: 4px; padding-left: 14px; border-left: 1px solid #bd9452; color: #eed7b1; }
   .milestone strong { color: #fff5e2; font-variant-numeric: tabular-nums; }
   .milestone strong:empty { display: none; }
-  .films { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 145px), 1fr)); gap: 18px; margin: 0 0 22px; padding: 0; list-style: none; }
-  .films li { min-width: 0; max-width: 220px; }
+  .film-controls { display: flex; justify-content: flex-end; gap: 8px; margin-bottom: 10px; }
+  .film-controls[hidden] { display: none; }
+  .film-controls button {
+    width: 44px;
+    height: 44px;
+    border: 1px solid #bd9452;
+    background: #211a13;
+    color: #f6d795;
+    font: inherit;
+    cursor: pointer;
+  }
+  .film-controls button:disabled { opacity: .45; cursor: default; }
+  .film-controls button:focus-visible, .films:focus-visible { outline: 2px solid #ecc989; outline-offset: 3px; }
+  .films {
+    --film-gap: 14px;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: calc((100% - 4 * var(--film-gap)) / 4.5);
+    gap: var(--film-gap);
+    margin: 0 0 22px;
+    padding: 0 0 6px;
+    list-style: none;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+  .films li { min-width: 0; overflow-wrap: anywhere; scroll-snap-align: start; }
+  .films a:focus-visible { outline-offset: -2px; }
   .poster { position: relative; aspect-ratio: 2 / 3; overflow: hidden; background: linear-gradient(135deg, #51391d, #211a13); border: 1px solid #786041; }
   .poster img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 0; }
   .rank { position: absolute; top: 0; left: 0; background: #ecc989; color: #20160c; padding: 4px 9px; font: 700 1rem Georgia, serif; }
@@ -81,6 +139,6 @@ const deadline = isPrediction ? "2027-01-21T00:00:00-03:00" : "2027-03-14T00:00:
   .oscar a:focus-visible { outline: 2px solid #ecc989; outline-offset: 3px; }
   .coverage { display: inline-block; padding: 8px 12px; border: 1px solid #bd9452; }
   @media (max-width: 560px) {
-    .films { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .films { --film-gap: 10px; grid-auto-columns: calc((100% - 2 * var(--film-gap)) / 2.5); }
   }
 </style>
