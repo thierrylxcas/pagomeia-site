@@ -1,5 +1,5 @@
 ---
-title: Verity é um dos filmes lançandos em 2026.
+title: Verity é um dos filmes já feitos.
 slug: verity
 description: A verity é que seu tempo pode ser salvo se não assistir isso aqui.
 pubDate: 2026-12-11
