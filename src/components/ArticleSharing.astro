@@ -16,34 +16,50 @@ const url = new URL(Astro.url.pathname, Astro.site ?? Astro.url.origin).href;
 const token = process.env.TMDB_READ_ACCESS_TOKEN;
 const slug = Astro.url.pathname.split("/").filter(Boolean).at(-1) ?? "";
 const slugYear = slug.match(/-(\d{4})$/)?.[1];
-const movieTitle = slug.replace(/-\d{4}$/, "").replaceAll("-", " ");
-const queryTitle = tmdbTitle?.trim() || (movieTitle === "devoradores de estrela" ? "Devoradores de Estrelas" : movieTitle);
+const mediaType = category === "Séries" || /-serie(?:-\d{4})?$/.test(slug) ? "tv" : "movie";
+const catalogTitles: Record<string, string> = {
+  "acampamento-miasma": "Teenage Sex and Death at Camp Miasma",
+  "devoradores-de-estrela": "Devoradores de Estrelas",
+};
+const slugTitle = slug.replace(/-\d{4}$/, "").replace(/-serie$/, "").replaceAll("-", " ");
+const queryTitle = tmdbTitle?.trim() || catalogTitles[slug] || slugTitle;
+const normalize = (value: string) => value.toLowerCase().normalize("NFD")
+  .replace(/\p{Diacritic}/gu, "").replace(/[^a-z0-9]+/g, " ").trim();
 const linkedPoster = "films" in oscarSeason
   ? oscarSeason.films.find((film) => "article" in film && film.article === slug)?.poster
   : undefined;
 const fallbackPoster = (poster !== cover ? poster : undefined) ?? linkedPoster;
 let catalogPoster: string | undefined;
 
-if (token && queryTitle && !["Séries", "Games"].includes(category) && slug !== "o-que-e-o-pagomeia") {
+if (token && queryTitle && category !== "Games" && slug !== "o-que-e-o-pagomeia") {
   try {
     const params = new URLSearchParams({ query: queryTitle, language: "pt-BR", include_adult: "false" });
-    if (slugYear) params.set("primary_release_year", slugYear);
-    const response = await fetch("https://api.themoviedb.org/3/search/movie?" + params, {
+    if (slugYear) params.set(mediaType === "tv" ? "first_air_date_year" : "primary_release_year", slugYear);
+    const response = await fetch(`https://api.themoviedb.org/3/search/${mediaType}?` + params, {
       headers: { Authorization: "Bearer " + token, Accept: "application/json" },
       signal: AbortSignal.timeout(5000),
     });
     if (response.ok) {
-      const normalize = (value: string) => value.toLowerCase().normalize("NFD")
-        .replace(/\p{Diacritic}/gu, "").replace(/[^a-z0-9]+/g, " ").trim();
-      const data: { results: { title: string; original_title: string; release_date: string; poster_path: string | null }[] } = await response.json();
+      type CatalogResult = {
+        title?: string;
+        original_title?: string;
+        name?: string;
+        original_name?: string;
+        release_date?: string;
+        first_air_date?: string;
+        poster_path?: string | null;
+      };
+      const data: { results: CatalogResult[] } = await response.json();
       const year = pubDate.getUTCFullYear();
-      const matches = data.results.filter((movie) => {
-        const releaseYear = Number(movie.release_date?.slice(0, 4));
-        return movie.poster_path && (slugYear ? releaseYear === Number(slugYear) :
-          !releaseYear || Math.abs(releaseYear - year) <= 1 || Boolean(tmdbTitle?.trim())) &&
-          [movie.title, movie.original_title].some((name) => normalize(name) === normalize(queryTitle));
-      });
-      if (matches.length === 1) catalogPoster = "https://image.tmdb.org/t/p/w500" + matches[0].poster_path;
+      const expected = normalize(queryTitle);
+      const matching = data.results.filter((item) => item.poster_path &&
+        [item.title, item.original_title, item.name, item.original_name].some((name) =>
+          name && (normalize(name) === expected ||
+            (expected.includes(" ") && normalize(name.split(":")[0]) === expected))));
+      const getYear = (item: CatalogResult) => Number((item.release_date || item.first_air_date)?.slice(0, 4));
+      const dated = matching.filter((item) => slugYear ? getYear(item) === Number(slugYear) : Math.abs(getYear(item) - year) <= 2);
+      const candidates = dated.length || slugYear ? dated : matching.filter((item) => !getYear(item) || tmdbTitle?.trim());
+      if (candidates.length === 1) catalogPoster = "https://image.tmdb.org/t/p/w500" + candidates[0].poster_path;
     }
   } catch {
     // The article and its sharing controls still render if TMDB is unavailable.
