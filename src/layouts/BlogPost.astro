@@ -19,6 +19,7 @@ const {
 	pubDate,
 	updatedDate,
 	heroImage,
+	posterImage,
 	author,
 	category,
 	tags,
@@ -289,7 +290,7 @@ const getPostUrl = (postId: string) =>
 					)
 				}
 
-				<ArticleSharing title={title} rating={rating} category={category} cover={heroImage} />
+				<ArticleSharing title={title} rating={rating} category={category} cover={heroImage} poster={posterImage} />
 
 				<section class="channel-cta">
 					<div class="channel-brand">
