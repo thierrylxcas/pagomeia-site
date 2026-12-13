@@ -181,11 +181,31 @@ const whatsapp = "https://wa.me/?text=" + encodeURIComponent(title + "\n" + url)
 
     const poster = officialPoster ?? await loadStoryImage(section.dataset.sharePosterFallback);
     const backdrop = cover ?? poster;
-    if (backdrop) drawCover(context, backdrop, 0, 0, 1080, 1920);
+    if (backdrop) {
+      context.fillStyle = "#231639";
+      context.fillRect(0, 0, 1080, 1920);
+      context.save();
+      context.globalAlpha = .46;
+      if (typeof context.filter === "string") {
+        context.filter = "blur(28px)";
+        drawCover(context, backdrop, -84, -84, 1248, 2088);
+      } else {
+        const softBackground = document.createElement("canvas");
+        softBackground.width = 32;
+        softBackground.height = 57;
+        const softContext = softBackground.getContext("2d");
+        if (softContext) {
+          drawCover(softContext, backdrop, 0, 0, 32, 57);
+          context.imageSmoothingEnabled = true;
+          context.drawImage(softBackground, 0, 0, 1080, 1920);
+        }
+      }
+      context.restore();
+    }
     const shade = context.createLinearGradient(0, 0, 0, 1920);
-    shade.addColorStop(0, "rgba(18, 10, 32, .35)");
-    shade.addColorStop(.55, "rgba(18, 10, 32, .52)");
-    shade.addColorStop(1, "rgba(18, 10, 32, .88)");
+    shade.addColorStop(0, "rgba(18, 10, 32, .08)");
+    shade.addColorStop(.55, "rgba(18, 10, 32, .10)");
+    shade.addColorStop(1, "rgba(18, 10, 32, .54)");
     context.fillStyle = backdrop ? shade : "#240076";
     context.fillRect(0, 0, 1080, 1920);
     context.textAlign = "center";
@@ -201,7 +221,7 @@ const whatsapp = "https://wa.me/?text=" + encodeURIComponent(title + "\n" + url)
       context.fillText("PagoMeia", 540, 226);
     }
 
-    const foreground = poster;
+    const foreground = poster ?? cover;
     const title = section.dataset.shareTitle ?? "";
     const rating = Number(section.dataset.shareRating?.replace(",", "."));
     const hasRating = rating >= 1 && rating <= 5;
@@ -227,14 +247,34 @@ const whatsapp = "https://wa.me/?text=" + encodeURIComponent(title + "\n" + url)
       ? excerptTop + (excerpt.length - 1) * excerptStep + 52
       : titleBottom + (hasRating ? 180 : 72);
 
+    const cardTop = foreground ? 543 : 430;
+    context.save();
+    context.shadowColor = "rgba(12, 6, 22, .38)";
+    context.shadowBlur = 36;
+    context.shadowOffsetY = 14;
     context.fillStyle = "#fff0d6";
-    context.fillRect(104, foreground ? 543 : 430, 872, cardBottom - (foreground ? 543 : 430));
-    context.fillStyle = "#6025ff";
-    context.fillRect(104, cardBottom - 7, 872, 7);
+    context.beginPath();
+    context.roundRect(104, cardTop, 872, cardBottom - cardTop, 42);
+    context.fill();
+    context.restore();
+
     if (foreground) {
+      context.save();
+      context.shadowColor = "rgba(12, 6, 22, .45)";
+      context.shadowBlur = 22;
+      context.shadowOffsetY = 9;
       context.fillStyle = "#ffd526";
-      context.fillRect(403, 312, 274, 404);
+      context.beginPath();
+      context.roundRect(403, 312, 274, 404, 26);
+      context.fill();
+      context.restore();
+
+      context.save();
+      context.beginPath();
+      context.roundRect(410, 319, 260, 390, 19);
+      context.clip();
       drawCover(context, foreground, 410, 319, 260, 390);
+      context.restore();
     }
 
     context.fillStyle = "#191414";
@@ -252,7 +292,9 @@ const whatsapp = "https://wa.me/?text=" + encodeURIComponent(title + "\n" + url)
 
     const callToAction = Math.max(1310, cardBottom + 30);
     context.fillStyle = "#ffd526";
-    context.fillRect(222, callToAction, 636, 120);
+    context.beginPath();
+    context.roundRect(222, callToAction, 636, 120, 36);
+    context.fill();
     context.fillStyle = "#191414";
     context.font = "700 28px system-ui";
     context.fillText("Continue lendo em", 540, callToAction + 33);
