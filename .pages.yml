@@ -123,6 +123,11 @@ content:
             - value: critica
               label: Crítica
 
+      - name: tmdbTitle
+        label: Título do filme no TMDB
+        type: string
+        description: "Opcional. Preencha com o título do filme se o pôster não aparecer no Story."
+
       - name: posterImage
         label: Pôster vertical da crítica
         type: image

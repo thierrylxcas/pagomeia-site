@@ -16,6 +16,7 @@ const blog = defineCollection({
 
     heroImage: z.string().optional(),
     posterImage: z.string().optional(),
+    tmdbTitle: z.string().trim().optional(),
     articleType: z.enum(["artigo", "critica"]).optional(),
 
     author: z.string().default("Equipe PagoMeia"),

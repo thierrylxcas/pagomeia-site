@@ -1,19 +1,27 @@
 ---
+import oscarSeason from "../data/oscar-2027.json";
+
 interface Props {
   title: string;
   rating?: number;
   category: string;
   cover?: string;
   poster?: string;
+  tmdbTitle?: string;
+  pubDate: Date;
 }
 
-const { title, rating, category, cover, poster } = Astro.props;
+const { title, rating, category, cover, poster, tmdbTitle, pubDate } = Astro.props;
 const url = new URL(Astro.url.pathname, Astro.site ?? Astro.url.origin).href;
 const token = process.env.TMDB_READ_ACCESS_TOKEN;
 const slug = Astro.url.pathname.split("/").filter(Boolean).at(-1) ?? "";
 const slugYear = slug.match(/-(\d{4})$/)?.[1];
 const movieTitle = slug.replace(/-\d{4}$/, "").replaceAll("-", " ");
-const queryTitle = movieTitle === "devoradores de estrela" ? "Devoradores de Estrelas" : movieTitle;
+const queryTitle = tmdbTitle?.trim() || (movieTitle === "devoradores de estrela" ? "Devoradores de Estrelas" : movieTitle);
+const linkedPoster = "films" in oscarSeason
+  ? oscarSeason.films.find((film) => "article" in film && film.article === slug)?.poster
+  : undefined;
+const fallbackPoster = (poster !== cover ? poster : undefined) ?? linkedPoster;
 let catalogPoster: string | undefined;
 
 if (token && queryTitle && !["Séries", "Games"].includes(category) && slug !== "o-que-e-o-pagomeia") {
@@ -28,10 +36,11 @@ if (token && queryTitle && !["Séries", "Games"].includes(category) && slug !== 
       const normalize = (value: string) => value.toLowerCase().normalize("NFD")
         .replace(/\p{Diacritic}/gu, "").replace(/[^a-z0-9]+/g, " ").trim();
       const data: { results: { title: string; original_title: string; release_date: string; poster_path: string | null }[] } = await response.json();
-      const year = new Date().getUTCFullYear();
+      const year = pubDate.getUTCFullYear();
       const matches = data.results.filter((movie) => {
         const releaseYear = Number(movie.release_date?.slice(0, 4));
-        return movie.poster_path && (slugYear ? releaseYear === Number(slugYear) : Math.abs(releaseYear - year) <= 1) &&
+        return movie.poster_path && (slugYear ? releaseYear === Number(slugYear) :
+          !releaseYear || Math.abs(releaseYear - year) <= 1 || Boolean(tmdbTitle?.trim())) &&
           [movie.title, movie.original_title].some((name) => normalize(name) === normalize(queryTitle));
       });
       if (matches.length === 1) catalogPoster = "https://image.tmdb.org/t/p/w500" + matches[0].poster_path;
@@ -45,7 +54,7 @@ const whatsapp = "https://wa.me/?text=" + encodeURIComponent(title + "\n" + url)
 ---
 
 <section class="article-sharing" aria-labelledby="article-sharing-title"
-  data-share-title={title} data-share-rating={rating?.toLocaleString("pt-BR")} data-share-cover={cover} data-share-poster={catalogPoster} data-share-poster-fallback={poster && poster !== cover ? poster : undefined}
+  data-share-title={title} data-share-rating={rating?.toLocaleString("pt-BR")} data-share-cover={cover} data-share-poster={catalogPoster} data-share-poster-fallback={fallbackPoster}
   data-share-url={url} data-share-logo={import.meta.env.BASE_URL + "images/pagomeia-logo.webp"}>
   <h2 id="article-sharing-title">Compartilhe este artigo</h2>
   <div class="share-actions">
