@@ -175,13 +175,16 @@ const videos = [
   }
 
   @media (hover: hover) {
-    .story:not(.lead):hover { box-shadow: 5px 5px 0 var(--brand-ink); }
+    .story:not(.lead):hover,
+    .video:hover { box-shadow: 5px 5px 0 var(--brand-ink); }
   }
 
-  .story:not(.lead):focus-within { box-shadow: 5px 5px 0 var(--brand-ink); }
+  .story:not(.lead):focus-within,
+  .video:focus-visible { box-shadow: 5px 5px 0 var(--brand-ink); }
 
   @media (prefers-reduced-motion: no-preference) {
-    .story:not(.lead) { transition: box-shadow 150ms ease; }
+    .story:not(.lead),
+    .video { transition: box-shadow 150ms ease; }
   }
 
   .story a:hover h2 {
