@@ -1,18 +1,18 @@
 ---
 interface Props {
   title: string;
-  description: string;
+  rating?: number;
   category: string;
   cover?: string;
 }
 
-const { title, description, category, cover } = Astro.props;
+const { title, rating, category, cover } = Astro.props;
 const url = new URL(Astro.url.pathname, Astro.site ?? Astro.url.origin).href;
 const whatsapp = "https://wa.me/?text=" + encodeURIComponent(title + "\n" + url);
 ---
 
 <section class="article-sharing" aria-labelledby="article-sharing-title"
-  data-share-title={title} data-share-description={description} data-share-category={category} data-share-cover={cover}
+  data-share-title={title} data-share-rating={rating?.toLocaleString("pt-BR")} data-share-category={category} data-share-cover={cover}
   data-share-url={url} data-share-logo={import.meta.env.BASE_URL + "images/pagomeia-logo.webp"}>
   <h2 id="article-sharing-title">Compartilhe este artigo</h2>
   <div class="share-actions">
@@ -41,12 +41,12 @@ const whatsapp = "https://wa.me/?text=" + encodeURIComponent(title + "\n" + url)
 
   function drawCover(context: CanvasRenderingContext2D, image: HTMLImageElement) {
     const width = 920;
-    const height = 580;
+    const height = 490;
     const scale = Math.max(width / image.naturalWidth, height / image.naturalHeight);
     const cropWidth = width / scale;
     const cropHeight = height / scale;
     context.drawImage(image, (image.naturalWidth - cropWidth) / 2,
-      (image.naturalHeight - cropHeight) / 2, cropWidth, cropHeight, 80, 356, width, height);
+      (image.naturalHeight - cropHeight) / 2, cropWidth, cropHeight, 80, 318, width, height);
   }
 
   function wrapText(context: CanvasRenderingContext2D, title: string, width: number) {
@@ -91,18 +91,18 @@ const whatsapp = "https://wa.me/?text=" + encodeURIComponent(title + "\n" + url)
     }
 
     context.fillStyle = "#6025ff";
-    context.fillRect(80, 356, 920, 580);
+    context.fillRect(80, 318, 920, 490);
     if (cover) drawCover(context, cover);
 
     context.fillStyle = "#ffd526";
-    context.fillRect(80, 936, 920, 560);
+    context.fillRect(80, 808, 920, 704);
     const category = (section.dataset.shareCategory ?? "Artigo").toLocaleUpperCase("pt-BR");
     context.font = "800 27px system-ui";
     const categoryWidth = Math.min(840, Math.ceil(context.measureText(category).width) + 36);
     context.fillStyle = "#6025ff";
-    context.fillRect(120, 960, categoryWidth, 48);
+    context.fillRect(120, 832, categoryWidth, 48);
     context.fillStyle = "#fff0d6";
-    context.fillText(category, 138, 984, categoryWidth - 36);
+    context.fillText(category, 138, 856, categoryWidth - 36);
 
     context.fillStyle = "#191414";
 
@@ -119,26 +119,47 @@ const whatsapp = "https://wa.me/?text=" + encodeURIComponent(title + "\n" + url)
       lines = lines.slice(0, 4);
       lines[3] += "…";
     }
-    const titleTop = 1078;
+    const titleTop = 940;
     const titleStep = fontSize + 8;
     lines.forEach((line, index) => context.fillText(line, 120, titleTop + index * titleStep, 840));
 
-    const description = section.dataset.shareDescription?.trim();
-    if (description) {
-      context.font = "500 33px system-ui";
-      const summary = wrapText(context, description, 840);
-      const visibleLines = summary.slice(0, 4);
-      if (summary.length > 4) visibleLines[3] += "…";
-      const descriptionTop = titleTop + (lines.length - 1) * titleStep + 88;
-      visibleLines.forEach((line, index) => context.fillText(line, 120, descriptionTop + index * 41, 840));
+    const paragraph = [...(section.closest(".content-wrapper")?.querySelectorAll(".prose > p") ?? [])]
+      .find((item) => item.textContent?.trim());
+    const excerpt = paragraph?.textContent?.trim();
+    if (excerpt) {
+      context.font = "500 34px system-ui";
+      const excerptTop = titleTop + (lines.length - 1) * titleStep + 68;
+      const excerptStep = 43;
+      const maxLines = Math.min(6, Math.floor((1370 - excerptTop) / excerptStep) + 1);
+      const wrapped = wrapText(context, excerpt, 840);
+      const visible = wrapped.slice(0, maxLines);
+      if (wrapped.length > maxLines) {
+        let last = visible[maxLines - 1];
+        while (last && context.measureText(last + "…").width > 840) last = last.slice(0, -1);
+        visible[maxLines - 1] = last.trimEnd() + "…";
+      }
+      visible.forEach((line, index) => context.fillText(line, 120, excerptTop + index * excerptStep, 840));
+    }
+
+    const rating = section.dataset.shareRating;
+    if (rating) {
+      context.font = "800 38px system-ui";
+      const score = rating + " / 5";
+      const width = Math.ceil(context.measureText(score).width) + 52;
+      context.fillStyle = "#191414";
+      context.fillRect(120, 1412, width, 64);
+      context.fillStyle = "#ffd526";
+      context.fillText(score, 146, 1444);
     }
 
     context.fillStyle = "#6025ff";
-    context.fillRect(80, 1520, 920, 128);
+    context.fillRect(80, 1536, 920, 140);
     context.fillStyle = "#fff0d6";
-    context.font = "800 36px system-ui";
     context.textAlign = "center";
-    context.fillText("Leia o artigo completo em pagomeia.com", 540, 1584, 840);
+    context.font = "700 30px system-ui";
+    context.fillText("Continue lendo em", 540, 1578, 840);
+    context.font = "900 48px system-ui";
+    context.fillText("pagomeia.com", 540, 1628, 840);
 
     return new Promise((resolve, reject) => {
       canvas.toBlob((blob) => blob ? resolve(blob) : reject(new Error("Imagem indisponível")), "image/png");
