@@ -28,7 +28,7 @@ const videos = [
   <body>
     <Header />
     <main class="page">
-      <section aria-labelledby="editorial-title">
+      <section class="home-editorial" aria-labelledby="editorial-title">
         <h1 id="editorial-title" aria-label={SITE_DESCRIPTION}>
   <span aria-hidden="true">{Array.from(SITE_DESCRIPTION, (character) => (
     <span class="slogan-character">{character}</span>
@@ -127,7 +127,10 @@ const videos = [
 
 <style>
   .page {
-    width: min(1660px, calc(100% - 64px));
+    --home-gutter: max(32px, calc((100% - 1660px) / 2));
+    width: 100%;
+    max-width: none;
+    margin-inline: 0;
     padding: clamp(18px, 3vh, 32px) 0 0;
   }
 
@@ -300,10 +303,7 @@ const videos = [
   }
 
   .videos {
-    margin-top: clamp(36px, 6vw, 72px);
-    padding: clamp(16px, 3vw, 36px);
-    border: 2px solid var(--brand-ink);
-    background: var(--brand-purple);
+    background: #4a1ded;
   }
 
   .videos-heading {
@@ -377,7 +377,7 @@ const videos = [
 
   @media (max-width: 900px) {
     .page {
-      width: calc(100% - 36px);
+      --home-gutter: 18px;
     }
 
     .articles {
@@ -407,7 +407,7 @@ const videos = [
 
   @media (max-width: 480px) {
     .page {
-      width: calc(100% - 28px);
+      --home-gutter: 14px;
     }
 
     .articles {
@@ -442,4 +442,32 @@ const videos = [
     min-height: 78px;
   }
 }
+
+  .home-editorial {
+    padding-inline: var(--home-gutter);
+    padding-bottom: clamp(22px, 3vw, 46px);
+  }
+
+  .videos,
+  .page > :global(:is(.editorial-panel, .streaming, .oscar-section)) {
+    margin: 0;
+    border: 0;
+    padding: clamp(28px, 4.8vw, 76px) var(--home-gutter);
+  }
+
+  .page > :global(.editorial-panel:not(.releases)) {
+    background: var(--brand-cream);
+    border-top: 1px solid #19141425;
+  }
+
+  .page > :global(.oscar-section) {
+    background: radial-gradient(ellipse at 87% 0, #483219, transparent 66%), #211811;
+  }
+
+  .page > :global(.oscar-section .oscar) {
+    margin: 0;
+    border: 0;
+    padding: 0;
+    background: transparent;
+  }
 </style>
