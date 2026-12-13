@@ -238,12 +238,12 @@ const videos = [
   .story-copy {
     align-self: center;
     width: 100%;
-    padding: clamp(12px, 1.5vw, 24px);
+    padding: clamp(14px, 1.6vw, 26px);
   }
 
   .category {
     display: inline-block;
-    margin-bottom: 8px;
+    margin-bottom: 10px;
     padding: 2px 8px;
     background: var(--brand-purple);
     color: var(--brand-cream);
@@ -264,17 +264,19 @@ const videos = [
 
   .story h2 {
     margin: 0;
-    font-size: clamp(1rem, 1.7vw, 1.5rem);
-    letter-spacing: -0.035em;
-    overflow-wrap: anywhere;
+    font-size: clamp(1rem, 1.45vw, 1.27rem);
+    line-height: 1.28;
+    letter-spacing: -0.018em;
+    overflow-wrap: break-word;
   }
 
   .lead h2 {
-    font-size: clamp(1.65rem, 3vw, 2.65rem);
+    font-size: clamp(1.55rem, 2.65vw, 2.4rem);
+    line-height: 1.15;
   }
 
   .lead p {
-    margin: 8px 0 0;
+    margin: 12px 0 0;
   }
 
   .all-articles,
@@ -316,7 +318,8 @@ const videos = [
   .videos-heading h2 {
     margin: 0;
     color: var(--brand-cream);
-    font-size: clamp(1.5rem, 3vw, 2.5rem);
+    font-size: clamp(1.4rem, 2.5vw, 2rem);
+    line-height: 1.18;
     letter-spacing: -0.04em;
   }
 
@@ -422,7 +425,7 @@ const videos = [
   }
 
   .story:not(.lead) .story-copy {
-    padding: 10px;
+    padding: 12px;
   }
 
   .story:not(.lead) h2 {
