@@ -1,5 +1,5 @@
 ---
-title: "Vingadores: Doutor Destino tenta ser o filme mais épico do ano."
+title: "Vingadores: Doutor Destino promete ser épico mas entrega um filme picotado."
 slug: vingadores-doutor-destino
 description: "Temos um vilão maior que Doutor Destino aqui, a montagem. "
 pubDate: 2026-12-21
