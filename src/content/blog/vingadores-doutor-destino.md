@@ -28,6 +28,6 @@ Em *Guerra Infinita*, o Thanos era praticamente o protagonista. Parecia que o Do
 
 ## Vale o ingresso?
 
-Tem encontro de personagens que jamais imaginávamos ver no cinema, os irmão Russo ainda tem o poder de entregar 3 chorinhos para transformar o cinema em um estádio, então imagino que essa experiência será barrada caso opte por assistir em casa. No fim, SE PAGAREM SEU INGRESSO... VÁ COM GOSTO!
+Tem encontro de personagens que jamais imaginávamos ver no cinema, os irmão Russo ainda tem o poder de entregar 3 chorinhos para transformar o cinema em um estádio, então imagino que essa experiência será barrada caso opte por assistir em casa. No fim, só saia de casa se estiver sol e se alguém pagar seu ingresso.
 
 **Assista ao papo completo no vídeo abaixo** 👇
