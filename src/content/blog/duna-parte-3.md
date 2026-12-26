@@ -1,5 +1,5 @@
 ---
-title: "Duna: Parte 3 vence o evento Dunesday com um filmaço."
+title: "Duna: Parte 3 vence o Dunesday com um filmaço."
 slug: duna-parte-3
 description: É o Lisan Al Gaib pai esquece
 pubDate: 2026-12-26
