@@ -7,6 +7,12 @@ heroImage: /images/f288cefda083b87ec35ddc91b859b7f4.jpg
 youtube: https://www.youtube.com/watch?v=XR0eBOmpDx0&t=797s&pp=ygUJcGFnb21laWEg0gcJCfMIAYcqIYzv
 author: Clubinho
 category: Cultura Pop
+tags:
+  - Duna
+  - "Duna: Parte Três"
+  - Zendaya
+  - Robert Pattinson
+  - "Timothée Chalamet "
 readingTime: 5 min
 articleType: artigo
 rating: 4,5
