@@ -1,7 +1,7 @@
 ---
 title: "Duna: Parte 3 vence o Dunesday com um filmaço."
 slug: duna-parte-3
-description: É o Lisan Al Gaib pai esquece
+description: É o Lisan Al-Gaib pai esquece
 pubDate: 2026-12-26
 heroImage: /images/f288cefda083b87ec35ddc91b859b7f4.jpg
 youtube: https://www.youtube.com/watch?v=XR0eBOmpDx0&t=797s&pp=ygUJcGFnb21laWEg0gcJCfMIAYcqIYzv
